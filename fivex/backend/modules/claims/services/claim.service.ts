@@ -160,9 +160,6 @@ export const claimService = {
     if (workflowChanged && next.workflowStatus === 'in_review' && claim.workflowStatus !== 'in_review') {
       await notifyAuthorOfClaimProgress(claim, actor, 'Fact-check started', 'An editor has started a fact-check on your article.')
     }
-    if (workflowChanged && next.workflowStatus === 'completed' && claim.workflowStatus !== 'completed') {
-      await notifyAuthorOfClaimProgress(claim, actor, 'Your article was fact-checked', 'A fact-check conclusion has been published for your article.')
-    }
 
     if (workflowChanged && claim.workflowStatus === 'completed' && next.workflowStatus !== 'completed') {
       await articleRepository.clearFactCheckApproval(claim.article.toString())
@@ -304,10 +301,10 @@ async function notifyAuthorOfClaimProgress(claim: ClaimDocument, actor: Actor, t
       type: 'fact-check',
       title,
       message: `${message} Claim: "${claim.text}"`.slice(0, 500),
-      priority: title === 'Your article was fact-checked' ? 'normal' : 'normal',
+      priority: 'normal',
       action: 'view',
-      actionLabel: title === 'Your article was fact-checked' ? 'View article' : 'View fact-check status',
-      href: title === 'Your article was fact-checked' ? `/article/${article.slug}` : '/dashboard/fact-checks',
+      actionLabel: 'View fact-check status',
+      href: '/dashboard/fact-checks',
       relatedId: claim.article.toString(),
       relatedType: 'article',
       ...(actorUser ? { actor: { id: actor.id, name: actorUser.name } } : {}),

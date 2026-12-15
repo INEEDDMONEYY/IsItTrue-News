@@ -10,7 +10,7 @@ import {
   Loader2,
   Code,
 } from 'lucide-react'
-import { ARTICLE_BODY_CLASSNAME } from '@/features/articles/utils/articleBody'
+import { ARTICLE_BODY_CLASSNAME, normalizeXPostEmbedUrl } from '@/features/articles/utils/articleBody'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 import { useMediaUpload } from '../hooks/useMediaUpload'
 
@@ -104,6 +104,32 @@ function readFormats(editor: HTMLElement, selection: Selection): FormatState {
 
 const sameFormats = (a: FormatState, b: FormatState) => (Object.keys(a) as (keyof FormatState)[]).every((key) => a[key] === b[key])
 
+function parseEmbedUrl(input: string): URL {
+  try {
+    const directUrl = new URL(input)
+    return normalizeXPostEmbedUrl(directUrl) ?? directUrl
+  } catch {
+    const embedDocument = new DOMParser().parseFromString(input, 'text/html')
+    const iframe = embedDocument.querySelector('iframe[src]')
+    if (iframe) {
+      const iframeUrl = new URL(iframe.getAttribute('src') ?? '')
+      return normalizeXPostEmbedUrl(iframeUrl) ?? iframeUrl
+    }
+
+    for (const link of embedDocument.querySelectorAll('a[href]')) {
+      try {
+        const postUrl = new URL(link.getAttribute('href') ?? '')
+        const xEmbedUrl = normalizeXPostEmbedUrl(postUrl)
+        if (xEmbedUrl) return xEmbedUrl
+      } catch {
+        // Ignore non-URL links in the pasted embed markup.
+      }
+    }
+
+    throw new Error('No supported embed URL found')
+  }
+}
+
 // A toolbar toggle. It looks "on" and says so to assistive tech for as long as its format applies at the caret.
 function FormatButton({
   label,
@@ -146,6 +172,9 @@ export function RichTextEditor({ value, onChange, placeholder, ariaLabel = 'Arti
   const savedRangeRef = useRef<Range | null>(null)
   const { upload, isUploading } = useMediaUpload()
   const [uploadError, setUploadError] = useState<string | null>(null)
+  const [embedInput, setEmbedInput] = useState('')
+  const [embedError, setEmbedError] = useState<string | null>(null)
+  const [isEmbedDialogOpen, setIsEmbedDialogOpen] = useState(false)
   const [formats, setFormats] = useState<FormatState>(NO_FORMATS)
 
   const refreshFormats = () => {
@@ -220,27 +249,37 @@ export function RichTextEditor({ value, onChange, placeholder, ariaLabel = 'Arti
 
   const handleInsertEmbed = () => {
     rememberCaret()
-    const entered = window.prompt('Paste the HTTPS embed URL from the social platform’s Embed option')?.trim()
-    if (!entered) return
+    setEmbedInput('')
+    setEmbedError(null)
+    setIsEmbedDialogOpen(true)
+  }
 
+  const insertEmbed = () => {
     let embedUrl: URL
     try {
-      embedUrl = new URL(entered)
+      embedUrl = parseEmbedUrl(embedInput.trim())
     } catch {
-      setUploadError('Enter a valid HTTPS embed URL.')
+      setEmbedError('Paste a valid HTTPS embed URL or X/Twitter post embed code.')
       return
     }
     if (embedUrl.protocol !== 'https:' || embedUrl.username || embedUrl.password) {
-      setUploadError('Social post embeds must use a valid HTTPS URL.')
+      setEmbedError('Social post embeds must use a valid HTTPS URL.')
       return
     }
 
     setUploadError(null)
-    restoreCaret()
+    setEmbedError(null)
+    setIsEmbedDialogOpen(false)
+    setEmbedInput('')
     const safeUrl = embedUrl.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    const isXEmbed = ['platform.x.com', 'platform.twitter.com'].includes(embedUrl.hostname.toLowerCase())
+    const iframePolicy = isXEmbed
+      ? 'referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen'
+      : 'referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"'
+    restoreCaret()
     runCommand(
       'insertHTML',
-      `<figure><iframe src="${safeUrl}" title="Embedded social media post" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" width="100%" height="560"></iframe></figure><p><br></p>`,
+      `<figure><iframe src="${safeUrl}" title="Embedded social media post" loading="lazy" ${iframePolicy} width="100%" height="560"></iframe></figure><p><br></p>`,
     )
   }
 
@@ -403,6 +442,53 @@ export function RichTextEditor({ value, onChange, placeholder, ariaLabel = 'Arti
         <p role="alert" className="px-4 py-2 border-t border-border text-xs text-disputed">
           {uploadError}
         </p>
+      )}
+
+      {isEmbedDialogOpen && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="embed-dialog-title"
+            className="w-full max-w-xl rounded-xl border border-border bg-surface p-5 shadow-xl"
+          >
+            <h2 id="embed-dialog-title" className="text-base font-semibold text-heading">
+              Embed a social post
+            </h2>
+            <label htmlFor="embed-code" className="mt-4 block text-sm font-medium text-text">
+              Post URL or embed code
+            </label>
+            <textarea
+              id="embed-code"
+              autoFocus
+              value={embedInput}
+              onChange={(event) => {
+                setEmbedInput(event.target.value)
+                setEmbedError(null)
+              }}
+              rows={7}
+              placeholder="Paste the full X/Twitter embed code here"
+              className="mt-1.5 w-full resize-y rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-heading placeholder:font-sans placeholder:text-text-dim focus:outline-none focus:ring-2 focus:ring-accent-border"
+            />
+            {embedError && <p role="alert" className="mt-2 text-sm text-disputed">{embedError}</p>}
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setIsEmbedDialogOpen(false)}
+                className="rounded-lg border border-border px-3 py-2 text-sm text-text-muted hover:text-heading"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={insertEmbed}
+                className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-white hover:opacity-90"
+              >
+                Insert embed
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

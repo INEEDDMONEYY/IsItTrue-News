@@ -40,6 +40,14 @@ export const factCheckRepository = {
       .populate('reviewedBy', POPULATE_USER)
   },
 
+  async findOpenRequests(): Promise<FactCheckRequestDocument[]> {
+    return FactCheckRequest.find({ status: { $in: [FACT_CHECK_STATUSES.PENDING, FACT_CHECK_STATUSES.IN_REVIEW] } })
+      .sort({ createdAt: -1 })
+      .populate('article', POPULATE_ARTICLE)
+      .populate('requestedBy', POPULATE_USER)
+      .populate('reviewedBy', POPULATE_USER)
+  },
+
   async findAll(): Promise<FactCheckRequestDocument[]> {
     return FactCheckRequest.find()
       .sort({ createdAt: -1 })

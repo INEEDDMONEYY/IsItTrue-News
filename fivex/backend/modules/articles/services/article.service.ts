@@ -102,6 +102,7 @@ async function notifyAuthorOfDecision(
 // Same rule as the other notifiers: a failure to notify must never fail the action itself.
 async function notifyAuthorOfAssignment(article: ArticleDocument, actingUser: ActingUser, assignee: { id: string; name: string }) {
   try {
+    const assigner = await userRepository.findById(actingUser.id)
     await notificationService.notify({
       recipient: article.author.toString(),
       type: 'editorial',
@@ -113,7 +114,7 @@ async function notifyAuthorOfAssignment(article: ArticleDocument, actingUser: Ac
       href: `/article/${article.slug}`,
       relatedId: article._id.toString(),
       relatedType: 'article',
-      actor: { id: actingUser.id, name: assignee.name },
+      ...(assigner ? { actor: { id: actingUser.id, name: assigner.name } } : {}),
     })
   } catch (error) {
     logger.error('Failed to notify author that their article was assigned.', error)

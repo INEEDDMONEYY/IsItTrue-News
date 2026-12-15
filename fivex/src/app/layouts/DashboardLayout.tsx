@@ -19,7 +19,7 @@ export function DashboardLayout() {
       <div className="flex-1 flex flex-col min-w-0">
         <DashboardHeader onOpenMenu={() => setMobileNavOpen(true)} />
         <BannerBar />
-        <main className="flex-1 px-4 sm:px-6 md:px-8 py-6 md:py-8 overflow-x-auto [&_h1]:text-brand-gradient">
+        <main className="flex-1 px-4 sm:px-6 md:px-8 py-6 md:py-8 overflow-x-clip [&_h1]:text-brand-gradient">
           <PageTransition effect="bands">
             <Outlet />
           </PageTransition>

@@ -42,7 +42,7 @@ export const factCheckService = {
   },
 
   async listPending() {
-    return factCheckRepository.findByStatus('pending')
+    return factCheckRepository.findOpenRequests()
   },
 
   async listAll() {
