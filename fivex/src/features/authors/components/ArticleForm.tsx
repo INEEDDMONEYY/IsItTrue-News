@@ -19,6 +19,14 @@ import { MediaUploadField } from './MediaUploadField'
 import { RichTextEditor } from './RichTextEditor'
 import { SubmitConfirmDialog } from './SubmitConfirmDialog'
 import { TagsInput } from './TagsInput'
+import { useLocationSearch } from '@/features/locations/hooks/useLocationSearch'
+import {
+  GLOBAL_LOCATION_ID,
+  type AssociationInput,
+  type LocationView,
+  type PublicPrecision,
+  type RelationshipType,
+} from '@/features/locations/types/location.types'
 
 export interface ArticleFormValues {
   title: string
@@ -31,6 +39,7 @@ export interface ArticleFormValues {
   videoThumbnailUrl: string | null
   socialLinks: string[]
   sourceLinks: string[]
+  locations: AssociationInput[]
 }
 
 export type ArticleFormIntent = 'draft' | 'submit'
@@ -203,6 +212,9 @@ export function ArticleForm({
   const [tags, setTags] = useState<string[]>(initial?.tags ?? [])
   const [socialLinks, setSocialLinks] = useState<string[]>(initial?.socialLinks ?? [])
   const [sourceLinks, setSourceLinks] = useState<string[]>(initial?.sourceLinks ?? [])
+  const [locations, setLocations] = useState<AssociationInput[]>(initial?.locations ?? [])
+  const [locationQuery, setLocationQuery] = useState('')
+  const locationSearch = useLocationSearch(locationQuery)
 
   const values = useMemo<ArticleFormValues>(
     () => ({
@@ -216,8 +228,9 @@ export function ArticleForm({
       videoThumbnailUrl: articleVideoUrl ? videoThumbnailUrl : null,
       socialLinks,
       sourceLinks,
+      locations,
     }),
-    [title, excerpt, body, category, tags, articleImageUrl, articleVideoUrl, videoThumbnailUrl, socialLinks, sourceLinks],
+    [title, excerpt, body, category, tags, articleImageUrl, articleVideoUrl, videoThumbnailUrl, socialLinks, sourceLinks, locations],
   )
 
   // Compared on the author's own picks, so the category falling back to the first one isn't an edit.
@@ -272,6 +285,49 @@ export function ArticleForm({
 
   const canSaveDraft = hasTitle && Boolean(category) && !tooLarge
   const canSubmit = missingRequired.length === 0 && !tooLarge && !submitBlockedReason
+
+  const relationshipOptions: { value: RelationshipType; label: string }[] = [
+    { value: 'primary', label: 'Primary location' },
+    { value: 'dateline', label: 'Dateline' },
+    { value: 'event', label: 'Event location' },
+    { value: 'coverage', label: 'Coverage' },
+    { value: 'subject', label: 'Subject location' },
+    { value: 'country', label: 'Country' },
+    { value: 'region', label: 'Region' },
+  ]
+
+  const precisionOptions: { value: PublicPrecision; label: string }[] = [
+    { value: 'hidden', label: 'Hidden' },
+    { value: 'region', label: 'Region' },
+    { value: 'country', label: 'Country' },
+    { value: 'subdivision', label: 'Region within country' },
+    { value: 'city', label: 'City' },
+  ]
+
+  const addLocation = (location: LocationView) => {
+    if (locations.some((item) => item.locationId === location.locationId)) return
+    const relationshipType: RelationshipType =
+      location.level === 'country' ? 'country' :
+      ['global', 'continent', 'subregion'].includes(location.level) ? 'region' :
+      'coverage'
+    const publicPrecision: PublicPrecision =
+      location.level === 'country' ? 'country' :
+      location.level === 'admin_division' ? 'subdivision' :
+      location.level === 'place' ? 'hidden' : 'city'
+    setLocations((current) => [
+      ...current,
+      { locationId: location.locationId, relationshipType, publicPrecision, confidence: 'uncertain' },
+    ])
+    setLocationQuery('')
+  }
+
+  const updateLocation = (locationId: string, patch: Partial<AssociationInput>) => {
+    setLocations((current) => current.map((item) => item.locationId === locationId ? { ...item, ...patch } : item))
+  }
+
+  const removeLocation = (locationId: string) => {
+    setLocations((current) => current.filter((item) => item.locationId !== locationId))
+  }
 
   const barMessage = error != null ? getErrorMessage(error) : tab === 'preview' ? blockedMessage : sizeMessage
   const messageIsError = error != null || Boolean(sizeMessage)
@@ -461,6 +517,76 @@ export function ArticleForm({
                   onChange={setVideoThumbnailUrl}
                 />
               )}
+            </section>
+
+            <section aria-label="Geographic locations" className={PANEL_CLASS}>
+              <h2 className="text-sm font-semibold text-heading -mb-1">Geographic locations</h2>
+              {locations.length > 0 && (
+                <ul className="flex flex-col gap-2">
+                  {locations.map((location) => (
+                    <li key={location.locationId} className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-2 xl:grid-cols-1">
+                      <span className="min-w-0 break-words text-sm font-medium text-heading sm:col-span-2 xl:col-span-1">
+                        {location.locationId}
+                      </span>
+                      <select
+                        aria-label="Location relationship"
+                        value={location.relationshipType}
+                        onChange={(event) => updateLocation(location.locationId, { relationshipType: event.target.value as RelationshipType })}
+                        className="w-full min-w-0 rounded-lg border border-border bg-bg px-2 py-2 text-xs text-heading"
+                      >
+                        {relationshipOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                      </select>
+                      <select
+                        aria-label="Public location precision"
+                        value={location.publicPrecision}
+                        onChange={(event) => updateLocation(location.locationId, { publicPrecision: event.target.value as PublicPrecision })}
+                        className="w-full min-w-0 rounded-lg border border-border bg-bg px-2 py-2 text-xs text-heading"
+                      >
+                        {precisionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => removeLocation(location.locationId)}
+                        className="justify-self-start text-xs text-accent hover:underline sm:col-span-2 xl:col-span-1"
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="article-location-search" className="text-xs font-medium text-text-muted">Add a location</label>
+                <input
+                  id="article-location-search"
+                  type="search"
+                  value={locationQuery}
+                  onChange={(event) => setLocationQuery(event.target.value)}
+                  placeholder="Search a city, region or country"
+                  className="w-full min-w-0 rounded-lg border border-border bg-bg px-3 py-2 text-sm text-heading"
+                />
+                {locationSearch.status === 'loading' && <p className="text-xs text-text-muted">Searching...</p>}
+                {locationSearch.status === 'error' && <p className="text-xs text-disputed">Location search failed. Try again.</p>}
+                {locationSearch.status === 'ready' && (
+                  <ul className="flex flex-col gap-1">
+                    {locationSearch.results
+                      .filter((location) => location.locationId !== GLOBAL_LOCATION_ID && !locations.some((item) => item.locationId === location.locationId))
+                      .map((location) => (
+                        <li key={location.locationId}>
+                          <button
+                            type="button"
+                            onClick={() => addLocation(location)}
+                            className="w-full rounded-lg px-2 py-2 text-left text-sm text-heading hover:bg-surface-2"
+                          >
+                            {location.name}
+                            <span className="ml-1 text-xs text-text-dim">({location.level.replace('_', ' ')})</span>
+                          </button>
+                        </li>
+                      ))}
+                  </ul>
+                )}
+              </div>
             </section>
 
             <section aria-label="Social links" className={PANEL_CLASS}>

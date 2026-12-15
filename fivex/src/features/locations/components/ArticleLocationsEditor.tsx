@@ -191,14 +191,14 @@ function ArticleLocationsEditorBody({ articleId, isEditor, saved }: BodyProps) {
             const location = locations.get(row.locationId)
             const status = savedStatus.get(row.locationId)
             return (
-              <li key={row.locationId} className="flex flex-wrap items-center gap-2 rounded border border-current/20 p-2">
-                <span className="min-w-0 flex-1 text-sm font-medium">
+              <li key={row.locationId} className="grid gap-2 rounded border border-current/20 p-2 sm:grid-cols-2 xl:grid-cols-1">
+                <span className="min-w-0 flex-1 text-sm font-medium sm:col-span-2 xl:col-span-1">
                   {location?.name ?? row.locationId}
                   {location && <span className="ml-1 text-xs opacity-60">({location.level.replace('_', ' ')})</span>}
                 </span>
                 <select
                   aria-label={`Relationship for ${location?.name ?? row.locationId}`}
-                  className="rounded border px-2 py-1 text-xs"
+                  className="w-full min-w-0 rounded border px-2 py-2 text-xs"
                   value={row.relationshipType}
                   onChange={(event) => updateRow(row.locationId, { relationshipType: event.target.value as RelationshipType })}
                 >
@@ -208,7 +208,7 @@ function ArticleLocationsEditorBody({ articleId, isEditor, saved }: BodyProps) {
                 </select>
                 <select
                   aria-label={`Public precision for ${location?.name ?? row.locationId}`}
-                  className="rounded border px-2 py-1 text-xs"
+                  className="w-full min-w-0 rounded border px-2 py-2 text-xs"
                   value={row.publicPrecision}
                   onChange={(event) => updateRow(row.locationId, { publicPrecision: event.target.value as PublicPrecision })}
                 >
@@ -217,7 +217,7 @@ function ArticleLocationsEditorBody({ articleId, isEditor, saved }: BodyProps) {
                   ))}
                 </select>
                 {isEditor && (
-                  <label className="flex items-center gap-1 text-xs">
+                  <label className="flex items-center gap-1 text-xs sm:col-span-2 xl:col-span-1">
                     <input
                       type="checkbox"
                       checked={row.confidence === 'confirmed'}
@@ -228,8 +228,8 @@ function ArticleLocationsEditorBody({ articleId, isEditor, saved }: BodyProps) {
                     Confirmed
                   </label>
                 )}
-                {status && <span className="text-xs opacity-70">{STATUS_LABELS[status]}</span>}
-                <button type="button" className="text-xs text-accent hover:underline" onClick={() => removeRow(row.locationId)}>
+                {status && <span className="text-xs opacity-70 sm:col-span-2 xl:col-span-1">{STATUS_LABELS[status]}</span>}
+                <button type="button" className="justify-self-start text-xs text-accent hover:underline" onClick={() => removeRow(row.locationId)}>
                   Remove
                 </button>
               </li>
@@ -248,7 +248,7 @@ function ArticleLocationsEditorBody({ articleId, isEditor, saved }: BodyProps) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search a city, region or country"
-          className="w-full rounded border px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded border px-3 py-2 text-sm"
         />
         {search.status === 'loading' && <p className="text-xs opacity-70">Searching...</p>}
         {search.status === 'error' && <p className="text-xs text-red-600">Location search failed. Try again.</p>}

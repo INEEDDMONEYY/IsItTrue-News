@@ -26,6 +26,7 @@ export interface CreateArticleInput {
   videoThumbnailUrl?: string
   socialLinks?: string[]
   sourceLinks?: string[]
+  locations?: import('@/features/locations/types/location.types').AssociationInput[]
 }
 
 export type AuthorWorkflowStage =

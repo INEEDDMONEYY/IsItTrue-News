@@ -11,7 +11,7 @@ import type { EditorSettableArticleStage } from '../constants/editorialWorkflow.
 import { resolveEditorialDeadline } from '../../../shared/constants/editorialDeadline.js'
 import type { ArticleDocument } from '../models/Article.js'
 import { tagService } from '../../tags/services/tag.service.js'
-import { approveProposedAssociations } from '../../locations/services/location.service.js'
+import { approveProposedAssociations, saveArticleLocations, type AssociationInput } from '../../locations/services/location.service.js'
 import { categoryService } from '../../categories/services/category.service.js'
 import { notificationService } from '../../notifications/services/notification.service.js'
 import { articleAuditService, actionForTransition } from './articleAudit.service.js'
@@ -209,6 +209,7 @@ export const articleService = {
       videoThumbnailUrl?: string
       socialLinks?: string[]
       sourceLinks?: string[]
+      locations?: AssociationInput[]
     },
   ) {
     const slug = `${slugify(input.title) || 'article'}-${Date.now()}`
@@ -248,6 +249,10 @@ export const articleService = {
       action: 'created',
       toStatus: status,
     })
+
+    if (input.locations?.length) {
+      await saveArticleLocations(article._id.toString(), author, input.locations)
+    }
 
     return article
   },

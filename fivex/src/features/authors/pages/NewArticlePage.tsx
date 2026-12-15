@@ -26,6 +26,7 @@ export function NewArticlePage() {
         videoThumbnailUrl: values.videoThumbnailUrl ?? undefined,
         socialLinks: values.socialLinks.length ? values.socialLinks : undefined,
         sourceLinks: values.sourceLinks.length ? values.sourceLinks : undefined,
+        locations: values.locations.length ? values.locations : undefined,
       })
       navigate(intent === 'draft' ? '/dashboard/drafts' : '/dashboard/articles')
     } catch {

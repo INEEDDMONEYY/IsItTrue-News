@@ -10,7 +10,7 @@ import {
   Loader2,
   Code,
 } from 'lucide-react'
-import { ARTICLE_BODY_CLASSNAME, normalizeXPostEmbedUrl } from '@/features/articles/utils/articleBody'
+import { ARTICLE_BODY_CLASSNAME, extractXStatusId, normalizeXPostEmbedUrl } from '@/features/articles/utils/articleBody'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 import { useMediaUpload } from '../hooks/useMediaUpload'
 
@@ -272,10 +272,17 @@ export function RichTextEditor({ value, onChange, placeholder, ariaLabel = 'Arti
     setIsEmbedDialogOpen(false)
     setEmbedInput('')
     const safeUrl = embedUrl.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
-    const isXEmbed = ['platform.x.com', 'platform.twitter.com'].includes(embedUrl.hostname.toLowerCase())
-    const iframePolicy = isXEmbed
-      ? 'referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen'
-      : 'referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"'
+    const statusId = extractXStatusId(embedUrl)
+    if (statusId) {
+      restoreCaret()
+      runCommand(
+        'insertHTML',
+        `<blockquote class="twitter-tweet" data-dnt="true"><a href="https://x.com/i/status/${statusId}">View post on X</a></blockquote><p><br></p>`,
+      )
+      return
+    }
+
+    const iframePolicy = 'referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"'
     restoreCaret()
     runCommand(
       'insertHTML',

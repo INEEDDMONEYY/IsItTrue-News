@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { ARTICLE_STATUSES } from '../constants/articleStatus.js'
 import { EDITOR_SETTABLE_ARTICLE_STAGES } from '../constants/editorialWorkflow.js'
+import { associationItemSchema } from '../../locations/validations/location.validation.js'
 
 // Same ceiling the request parser enforces (see middleware/articleBodyParser.ts), stated as a readable error.
 const MAX_BODY_CHARACTERS = 200_000

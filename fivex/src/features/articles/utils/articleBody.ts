@@ -5,14 +5,25 @@ import DOMPurify from 'dompurify'
 export const ARTICLE_BODY_CLASSNAME =
   'article-body text-[15px] text-text leading-relaxed space-y-4 [&_img]:max-w-full [&_img]:rounded-lg [&_img]:my-2 [&_iframe]:w-full [&_iframe]:max-w-full [&_iframe]:rounded-lg [&_iframe]:border-0 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-heading [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-heading [&_blockquote]:border-l-2 [&_blockquote]:border-accent-border [&_blockquote]:pl-3 [&_blockquote]:text-text-muted [&_a]:text-accent [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-semibold'
 
+export function extractXStatusId(postUrl: URL): string | null {
+  const host = postUrl.hostname.toLowerCase().replace(/^www\./, '')
+  if (host !== 'x.com' && host !== 'twitter.com' && host !== 'platform.x.com' && host !== 'platform.twitter.com') return null
+
+  if (host === 'platform.x.com' || host === 'platform.twitter.com') {
+    return postUrl.searchParams.get('id')?.match(/^\d+$/)?.[0] ?? null
+  }
+
+  return postUrl.pathname.match(/\/status(?:es)?\/(\d+)(?:[/?#]|$)/)?.[1] ?? null
+}
+
 export function normalizeXPostEmbedUrl(postUrl: URL): URL | null {
   const host = postUrl.hostname.toLowerCase().replace(/^www\./, '')
   if (host !== 'x.com' && host !== 'twitter.com') return null
 
-  const statusId = postUrl.pathname.match(/\/status(?:es)?\/(\d+)(?:[/?#]|$)/)?.[1]
+  const statusId = extractXStatusId(postUrl)
   if (!statusId) return null
 
-  const embedUrl = new URL('https://platform.x.com/embed/Tweet.html')
+  const embedUrl = new URL('https://platform.twitter.com/embed/Tweet.html')
   embedUrl.searchParams.set('id', statusId)
   embedUrl.searchParams.set('dnt', 'true')
   embedUrl.searchParams.set('ref_src', 'twsrc^tfw')
@@ -49,13 +60,21 @@ export function sanitizeArticleHtml(html: string | undefined | null): string | n
       return
     }
 
-    const normalizedXUrl = normalizeXPostEmbedUrl(embedUrl)
-    if (normalizedXUrl) {
-      embedUrl = normalizedXUrl
-      frame.setAttribute('src', embedUrl.href)
+    const statusId = extractXStatusId(embedUrl)
+
+    const isXEmbed = statusId !== null
+    if (isXEmbed) {
+      const blockquote = document.createElement('blockquote')
+      blockquote.className = 'twitter-tweet'
+      blockquote.setAttribute('data-dnt', 'true')
+      const link = document.createElement('a')
+      link.href = `https://x.com/i/status/${statusId}`
+      link.textContent = 'View post on X'
+      blockquote.append(link)
+      frame.replaceWith(blockquote)
+      return
     }
 
-    const isXEmbed = ['platform.x.com', 'platform.twitter.com'].includes(embedUrl.hostname.toLowerCase())
     frame.setAttribute(
       'sandbox',
       isXEmbed
