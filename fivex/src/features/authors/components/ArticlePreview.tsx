@@ -32,7 +32,6 @@ export function ArticlePreview({ values, author }: ArticlePreviewProps) {
 
   const notShownYet = [
     values.articleVideoUrl && 'video',
-    values.socialLinks.length > 0 && 'social links',
   ].filter(Boolean) as string[]
 
   return (

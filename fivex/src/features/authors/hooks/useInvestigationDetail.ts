@@ -16,7 +16,7 @@ export function useInvestigationDetail(id: string | undefined) {
   const queryClient = useQueryClient()
   const queryKey = ['investigations', 'detail', id]
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey,
     queryFn: () => investigationWorkspaceApi.getById(id!),
     enabled: Boolean(id),
@@ -62,7 +62,9 @@ export function useInvestigationDetail(id: string | undefined) {
   return {
     investigation: data?.investigation as WorkspaceInvestigation | undefined,
     isLoading,
+    isError,
     error,
+    refetch,
     updateInvestigation: (input: UpdateInvestigationInput) => updateMutation.mutateAsync(input),
     isUpdating: updateMutation.isPending,
     submitForReview: () => submitMutation.mutateAsync(),

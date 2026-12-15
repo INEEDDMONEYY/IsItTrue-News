@@ -34,6 +34,8 @@ router.post(
   factCheckController.create,
 )
 
+router.patch('/:id/start', authenticate, authorize(ROLES.ADMIN), factCheckController.start)
+
 router.patch('/:id/approve', authenticate, authorize(ROLES.ADMIN), factCheckController.approve)
 
 router.patch(

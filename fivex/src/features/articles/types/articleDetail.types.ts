@@ -35,6 +35,8 @@ export interface ArticleDetail extends Article {
   lockedPreview?: string[]
   /** Citation links the author attached when creating the article. */
   sourceLinks?: string[]
+  /** Related social media posts or accounts attached by the author. */
+  socialLinks?: string[]
   /** Video the author attached to the article, with its optional cover image. */
   videoUrl?: string
   videoThumbnailUrl?: string

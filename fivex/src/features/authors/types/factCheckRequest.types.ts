@@ -1,4 +1,4 @@
-export type FactCheckRequestStatus = 'pending' | 'approved' | 'rejected'
+export type FactCheckRequestStatus = 'pending' | 'in_review' | 'approved' | 'rejected'
 
 export interface FactCheckArticleRef {
   id: string

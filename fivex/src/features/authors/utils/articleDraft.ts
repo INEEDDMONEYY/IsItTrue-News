@@ -43,6 +43,7 @@ export function buildPreviewArticle(values: ArticleFormValues, author: { id: str
     category: values.category,
     tags: values.tags,
     sourceLinks: values.sourceLinks,
+    socialLinks: values.socialLinks,
     status: 'draft',
     factCheckStatus: 'none',
     articleImageUrl: values.articleImageUrl ?? undefined,

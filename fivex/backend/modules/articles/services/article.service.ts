@@ -100,6 +100,26 @@ async function notifyAuthorOfDecision(
 }
 
 // Same rule as the other notifiers: a failure to notify must never fail the action itself.
+async function notifyAuthorOfAssignment(article: ArticleDocument, actingUser: ActingUser, assignee: { id: string; name: string }) {
+  try {
+    await notificationService.notify({
+      recipient: article.author.toString(),
+      type: 'editorial',
+      title: 'Your article was assigned to an editor',
+      message: `"${article.title}" is now assigned to ${assignee.name} for editorial review.`,
+      priority: 'normal',
+      action: 'view',
+      actionLabel: 'View article',
+      href: `/article/${article.slug}`,
+      relatedId: article._id.toString(),
+      relatedType: 'article',
+      actor: { id: actingUser.id, name: assignee.name },
+    })
+  } catch (error) {
+    logger.error('Failed to notify author that their article was assigned.', error)
+  }
+}
+
 async function notifyAuthorOfUnpublish(article: ArticleDocument, admin: ActingUser, reason: string) {
   try {
     const adminUser = await userRepository.findById(admin.id)
@@ -284,14 +304,20 @@ export const articleService = {
     }
     const article = await articleRepository.findById(id)
     if (!article) throw new AppError('Article not found.', 404)
+    let assigneeName: string | null = null
     if (assigneeId) {
       const assignee = await userRepository.findById(assigneeId)
       if (!assignee) throw new AppError('Assignee not found.', 404)
       if (assignee.role !== ROLES.EDITOR) {
         throw new AppError('Articles can only be assigned to editor accounts.', 400)
       }
+      assigneeName = assignee.name
     }
     await articleRepository.updateAssignee(id, assigneeId)
+
+    if (assigneeId && assigneeName) {
+      await notifyAuthorOfAssignment(article, actingUser, { id: assigneeId, name: assigneeName })
+    }
   },
 
   async listPublished() {

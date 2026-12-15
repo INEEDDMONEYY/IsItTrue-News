@@ -8,6 +8,7 @@ import {
   List,
   ListOrdered,
   Loader2,
+  Code,
 } from 'lucide-react'
 import { ARTICLE_BODY_CLASSNAME } from '@/features/articles/utils/articleBody'
 import { getErrorMessage } from '@/lib/getErrorMessage'
@@ -217,6 +218,32 @@ export function RichTextEditor({ value, onChange, placeholder, ariaLabel = 'Arti
     runCommand('createLink', /^[a-z][a-z0-9+.-]*:/i.test(entered) ? entered : `https://${entered}`)
   }
 
+  const handleInsertEmbed = () => {
+    rememberCaret()
+    const entered = window.prompt('Paste the HTTPS embed URL from the social platform’s Embed option')?.trim()
+    if (!entered) return
+
+    let embedUrl: URL
+    try {
+      embedUrl = new URL(entered)
+    } catch {
+      setUploadError('Enter a valid HTTPS embed URL.')
+      return
+    }
+    if (embedUrl.protocol !== 'https:' || embedUrl.username || embedUrl.password) {
+      setUploadError('Social post embeds must use a valid HTTPS URL.')
+      return
+    }
+
+    setUploadError(null)
+    restoreCaret()
+    const safeUrl = embedUrl.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    runCommand(
+      'insertHTML',
+      `<figure><iframe src="${safeUrl}" title="Embedded social media post" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" width="100%" height="560"></iframe></figure><p><br></p>`,
+    )
+  }
+
   const insertUploadedImage = async (file: File) => {
     if (!file.type.startsWith('image/')) {
       setUploadError('Only image files can be added to the text.')
@@ -258,11 +285,11 @@ export function RichTextEditor({ value, onChange, placeholder, ariaLabel = 'Arti
   }
 
   return (
-    <div className="rounded-xl border border-border bg-bg overflow-hidden focus-within:ring-2 focus-within:ring-accent-border">
+    <div className="rounded-xl border border-border bg-bg focus-within:ring-2 focus-within:ring-accent-border">
       <div
         role="toolbar"
         aria-label="Text formatting"
-        className="flex flex-wrap items-center gap-1 px-2 py-1.5 border-b border-border bg-surface"
+        className="sticky top-0 z-20 flex flex-wrap items-center gap-1 px-2 py-1.5 border-b border-border bg-surface"
       >
         <select
           aria-label="Text format"
@@ -326,6 +353,16 @@ export function RichTextEditor({ value, onChange, placeholder, ariaLabel = 'Arti
         <FormatButton label={formats.link ? 'Remove link' : 'Insert link'} active={formats.link} onToggle={handleInsertLink}>
           <LinkIcon className="w-4 h-4" />
         </FormatButton>
+        <button
+          type="button"
+          title="Embed social post"
+          aria-label="Embed social post"
+          onMouseDown={rememberCaret}
+          onClick={handleInsertEmbed}
+          className={`${TOOLBAR_BTN_CLASS} ${TOOLBAR_BTN_IDLE}`}
+        >
+          <Code className="w-4 h-4" />
+        </button>
         <button
           type="button"
           title="Insert image"

@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { BadgeCheck, Check, X } from 'lucide-react'
+import { BadgeCheck, Check, Clock3, X } from 'lucide-react'
 import { StatCard } from '@/components/cards'
 import { PageLoader } from '@/components/loaders/PageLoader'
 import { useFactCheckVerification } from '../hooks/useFactCheckVerification'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 
 export function FactCheckVerificationPage() {
-  const { requests, isLoading, error, approveRequest, rejectRequest } = useFactCheckVerification()
+  const { requests, isLoading, error, startRequest, approveRequest, rejectRequest } = useFactCheckVerification()
   const [rejectingId, setRejectingId] = useState<string | null>(null)
   const [reason, setReason] = useState('')
   const [actionError, setActionError] = useState<string | null>(null)
@@ -17,6 +17,15 @@ export function FactCheckVerificationPage() {
       await approveRequest(id)
     } catch (err) {
       setActionError(getErrorMessage(err, 'Failed to approve fact-check request.'))
+    }
+  }
+
+  const handleStart = async (id: string) => {
+    setActionError(null)
+    try {
+      await startRequest(id)
+    } catch (err) {
+      setActionError(getErrorMessage(err, 'Failed to start fact-check.'))
     }
   }
 
@@ -73,6 +82,21 @@ export function FactCheckVerificationPage() {
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
+                {item.status === 'in_review' ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-pending/10 text-pending border border-pending/30">
+                    <Clock3 className="w-3.5 h-3.5" />
+                    In review
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleStart(item.id)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-pending/10 text-pending border border-pending/30 hover:bg-pending/20 transition-colors"
+                  >
+                    <Clock3 className="w-3.5 h-3.5" />
+                    Start fact-check
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => handleApprove(item.id)}

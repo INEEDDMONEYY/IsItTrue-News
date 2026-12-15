@@ -28,6 +28,11 @@ export const factCheckController = {
     res.status(200).json({ factChecks })
   }),
 
+  start: asyncHandler(async (req: Request, res: Response) => {
+    await factCheckService.start(req.params.id, req.user!.id)
+    res.status(200).json({ message: 'Fact-check started.' })
+  }),
+
   approve: asyncHandler(async (req: Request, res: Response) => {
     await factCheckService.approve(req.params.id, req.user!.id)
     res.status(200).json({ message: 'Fact-check request approved.' })

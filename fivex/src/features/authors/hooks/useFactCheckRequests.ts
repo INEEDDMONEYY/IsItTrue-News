@@ -17,7 +17,12 @@ export function useFactCheckRequests() {
 
   const createMutation = useMutation({
     mutationFn: (input: CreateFactCheckRequestInput) => factCheckRequestsApi.create(input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: ['authors', 'articles', 'mine'] }),
+      ])
+    },
   })
 
   return {

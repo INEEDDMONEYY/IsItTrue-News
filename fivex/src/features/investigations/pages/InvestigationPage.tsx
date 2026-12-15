@@ -6,6 +6,7 @@ import { useAuth } from '@/app/providers/AuthProvider'
 import { Spinner } from '@/components/ui/Spinner'
 import { PageLoader } from '@/components/loaders/PageLoader'
 import { LoaderState } from '@/components/loaders/LoaderState'
+import { getErrorMessage } from '@/lib/getErrorMessage'
 import { RichTextEditor } from '@/features/authors/components/RichTextEditor'
 import { useInvestigationDetail } from '@/features/authors/hooks/useInvestigationDetail'
 import { useEvidenceVault } from '@/features/authors/hooks/useEvidenceVault'
@@ -40,6 +41,9 @@ export function InvestigationPage() {
   const {
     investigation,
     isLoading,
+    isError,
+    error,
+    refetch,
     updateInvestigation,
     isUpdating,
     submitForReview,
@@ -88,6 +92,25 @@ export function InvestigationPage() {
 
   if (isLoading) {
     return <PageLoader label="Loading investigation..." />
+  }
+
+  if (isError) {
+    return (
+      <LoaderState
+        title="Could not load investigation"
+        message={getErrorMessage(error, 'There was a problem loading this investigation.')}
+        alert
+      >
+        <div className="flex items-center gap-4">
+          <button type="button" onClick={() => void refetch()} className="text-sm font-medium text-accent hover:underline">
+            Try again
+          </button>
+          <Link to="/author/investigations" className="text-sm text-text-muted hover:text-accent">
+            Back to My Investigations
+          </Link>
+        </div>
+      </LoaderState>
+    )
   }
 
   if (!investigation) {

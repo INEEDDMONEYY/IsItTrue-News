@@ -242,6 +242,10 @@ export function ArticlePage() {
         <ArticleSources links={article.sourceLinks} />
       )}
 
+      {!isAnonLocked && article.socialLinks && article.socialLinks.length > 0 && (
+        <ArticleSources links={article.socialLinks} title="Social links" />
+      )}
+
       {isRealArticle && !isAnonLocked && realArticle && <ArticleLocations articleId={realArticle.id} />}
 
       <FactCheckPanel

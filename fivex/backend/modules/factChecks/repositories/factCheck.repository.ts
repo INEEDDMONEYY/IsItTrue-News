@@ -25,6 +25,13 @@ export const factCheckRepository = {
       .populate('reviewedBy', POPULATE_USER)
   },
 
+  async setInReview(id: string, reviewedBy: string): Promise<void> {
+    await FactCheckRequest.updateOne(
+      { _id: id, status: FACT_CHECK_STATUSES.PENDING },
+      { $set: { status: FACT_CHECK_STATUSES.IN_REVIEW, reviewedBy } },
+    )
+  },
+
   async findByStatus(status: FactCheckStatus): Promise<FactCheckRequestDocument[]> {
     return FactCheckRequest.find({ status })
       .sort({ createdAt: -1 })

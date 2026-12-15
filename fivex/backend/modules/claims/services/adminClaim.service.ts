@@ -370,6 +370,30 @@ export const adminClaimService = {
       toAssignee: { id: input.reviewerId, name: reviewer.name },
       note: input.note,
     })
+    try {
+      const [article, actorUser] = await Promise.all([
+        articleRepository.findById(claim.article.toString()),
+        userRepository.findById(admin.id),
+      ])
+      if (article) {
+        await notificationService.notify({
+          recipient: article.author.toString(),
+          type: 'fact-check',
+          title: 'A fact-check was assigned to an editor',
+          message: `An editor, ${reviewer.name}, is now responsible for the fact-check of "${article.title}".`,
+          priority: 'normal',
+          action: 'view',
+          actionLabel: 'View fact-check status',
+          href: '/dashboard/fact-checks',
+          relatedId: claim.article.toString(),
+          relatedType: 'article',
+          ...(actorUser ? { actor: { id: admin.id, name: actorUser.name } } : {}),
+        })
+      }
+    } catch (error) {
+      logger.error('Failed to notify author that a fact-check was assigned.', error)
+    }
+
     await notifyReviewer(input.reviewerId, admin, claim, {
       title: 'A fact-check was assigned to you',
       message: 'An admin made you responsible for this claim.',

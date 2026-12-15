@@ -44,6 +44,7 @@ interface ArticleFormProps {
   submitConfirmation?: { title: string; description: string }
   // Disables the submit button, with the reason shown beside it.
   submitBlockedReason?: string
+  sidebarContent?: ReactNode
   isSaving: boolean
   error?: unknown
   onSubmit: (values: ArticleFormValues, intent: ArticleFormIntent) => void
@@ -178,6 +179,7 @@ export function ArticleForm({
   submitLabel,
   submitConfirmation = DEFAULT_CONFIRMATION,
   submitBlockedReason,
+  sidebarContent,
   isSaving,
   error,
   onSubmit,
@@ -471,6 +473,8 @@ export function ArticleForm({
                 onChange={setSocialLinks}
               />
             </section>
+
+            {sidebarContent}
           </aside>
         </div>
       </div>

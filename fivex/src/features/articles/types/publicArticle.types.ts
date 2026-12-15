@@ -26,6 +26,7 @@ export interface PublicArticle {
   category: string
   tags: string[]
   sourceLinks: string[]
+  socialLinks?: string[]
   // Numbered per article (1, 2, 3...) and never removed once published.
   corrections?: PublishedCorrectionNotice[]
   status: 'draft' | 'pending_review' | 'published'

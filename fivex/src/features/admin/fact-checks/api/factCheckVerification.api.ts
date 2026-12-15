@@ -16,6 +16,10 @@ export const factCheckVerificationApi = {
     return data.factChecks
   },
 
+  start: async (id: string): Promise<void> => {
+    await apiClient.patch(`/api/fact-checks/${id}/start`)
+  },
+
   approve: async (id: string): Promise<void> => {
     await apiClient.patch(`/api/fact-checks/${id}/approve`)
   },

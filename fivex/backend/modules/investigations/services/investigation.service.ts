@@ -27,8 +27,12 @@ function isPrivilegedRole(role: Role): boolean {
 
 export function canManageInvestigation(investigation: InvestigationDocument, actingUser?: ActingUser): boolean {
   if (!actingUser) return false
-  const isOwner = investigation.author.toString() === actingUser.id
-  const isCollaborator = investigation.collaborators.some((id) => id.toString() === actingUser.id)
+  const idOf = (value: unknown) =>
+    value && typeof value === 'object' && '_id' in value
+      ? String(value._id)
+      : String(value)
+  const isOwner = idOf(investigation.author) === actingUser.id
+  const isCollaborator = investigation.collaborators.some((id) => idOf(id) === actingUser.id)
   return isOwner || isCollaborator || isPrivilegedRole(actingUser.role)
 }
 

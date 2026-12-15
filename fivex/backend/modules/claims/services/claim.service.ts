@@ -3,6 +3,8 @@ import { AppError } from '../../../shared/errors/AppError.js'
 import type { Role } from '../../../shared/constants/roles.js'
 import { ARTICLE_STATUSES } from '../../articles/constants/articleStatus.js'
 import { articleRepository } from '../../articles/repositories/article.repository.js'
+import { notificationService } from '../../notifications/services/notification.service.js'
+import { logger } from '../../../config/logger.js'
 import { userRepository } from '../../users/repositories/user.repository.js'
 import { claimRepository } from '../repositories/claim.repository.js'
 import { fromLegacyStatus, type AssessmentStatus, type WorkflowStatus } from '../constants/claimStatus.js'
@@ -155,6 +157,13 @@ export const claimService = {
 
     await recordEditorEvents(claim, actor, input, next, previous, narrativeInput.length > 0)
 
+    if (workflowChanged && next.workflowStatus === 'in_review' && claim.workflowStatus !== 'in_review') {
+      await notifyAuthorOfClaimProgress(claim, actor, 'Fact-check started', 'An editor has started a fact-check on your article.')
+    }
+    if (workflowChanged && next.workflowStatus === 'completed' && claim.workflowStatus !== 'completed') {
+      await notifyAuthorOfClaimProgress(claim, actor, 'Your article was fact-checked', 'A fact-check conclusion has been published for your article.')
+    }
+
     if (workflowChanged && claim.workflowStatus === 'completed' && next.workflowStatus !== 'completed') {
       await articleRepository.clearFactCheckApproval(claim.article.toString())
     }
@@ -264,7 +273,48 @@ export const claimService = {
     }
 
     await articleRepository.setFactCheckVerified(articleId, actingUserId)
+    try {
+      const actor = await userRepository.findById(actingUserId)
+      await notificationService.notify({
+        recipient: article.author.toString(),
+        type: 'fact-check',
+        title: 'Your article was fact-checked',
+        message: `Your article "${article.title}" was published with a fact-checked status.`,
+        priority: 'normal',
+        action: 'view',
+        actionLabel: 'View article',
+        href: `/article/${article.slug}`,
+        relatedId: articleId,
+        relatedType: 'article',
+        ...(actor ? { actor: { id: actingUserId, name: actor.name } } : {}),
+      })
+    } catch (error) {
+      logger.error('Failed to notify author that their article was fact-checked.', error)
+    }
   },
+}
+
+async function notifyAuthorOfClaimProgress(claim: ClaimDocument, actor: Actor, title: string, message: string) {
+  try {
+    const article = await articleRepository.findById(claim.article.toString())
+    if (!article) return
+    const actorUser = await userRepository.findById(actor.id)
+    await notificationService.notify({
+      recipient: article.author.toString(),
+      type: 'fact-check',
+      title,
+      message: `${message} Claim: "${claim.text}"`.slice(0, 500),
+      priority: title === 'Your article was fact-checked' ? 'normal' : 'normal',
+      action: 'view',
+      actionLabel: title === 'Your article was fact-checked' ? 'View article' : 'View fact-check status',
+      href: title === 'Your article was fact-checked' ? `/article/${article.slug}` : '/dashboard/fact-checks',
+      relatedId: claim.article.toString(),
+      relatedType: 'article',
+      ...(actorUser ? { actor: { id: actor.id, name: actorUser.name } } : {}),
+    })
+  } catch (error) {
+    logger.error('Failed to notify author about fact-check progress.', error)
+  }
 }
 
 async function namedPerson(userId: string) {

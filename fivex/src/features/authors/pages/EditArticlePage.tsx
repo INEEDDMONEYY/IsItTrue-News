@@ -86,6 +86,7 @@ export function EditArticlePage() {
       </p>
 
       <ArticleForm
+        sidebarContent={<ArticleLocationsEditor articleId={id} isEditor={false} />}
         initial={{
           title: article.title,
           excerpt: article.excerpt,
@@ -129,9 +130,6 @@ export function EditArticlePage() {
         onSubmit={(values, intent) => saveMutation.mutate({ values, intent })}
       />
 
-      <div className="mt-6 max-w-2xl">
-        <ArticleLocationsEditor articleId={id} isEditor={false} />
-      </div>
     </div>
   )
 }

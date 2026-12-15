@@ -84,6 +84,7 @@ export function adaptPublicArticleDetail(article: PublicArticle): ArticleDetail 
     locked: article.locked,
     lockedPreview: article.lockedPreview,
     sourceLinks: article.sourceLinks ?? [],
+    socialLinks: article.socialLinks ?? [],
     videoUrl: article.articleVideoUrl,
     videoThumbnailUrl: article.videoThumbnailUrl,
     tags: toArticleTags(article.tags),

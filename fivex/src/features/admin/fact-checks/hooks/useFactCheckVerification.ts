@@ -17,6 +17,11 @@ export function useFactCheckVerification() {
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: QUERY_KEY })
 
+  const startMutation = useMutation({
+    mutationFn: (id: string) => factCheckVerificationApi.start(id),
+    onSuccess: invalidate,
+  })
+
   const approveMutation = useMutation({
     mutationFn: (id: string) => factCheckVerificationApi.approve(id),
     onSuccess: invalidate,
@@ -32,6 +37,7 @@ export function useFactCheckVerification() {
     requests: data ?? [],
     isLoading,
     error,
+    startRequest: (id: string) => startMutation.mutateAsync(id),
     approveRequest: (id: string) => approveMutation.mutateAsync(id),
     rejectRequest: (id: string, reason: string) => rejectMutation.mutateAsync({ id, reason }),
   }

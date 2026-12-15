@@ -16,6 +16,8 @@ export interface MyArticle extends ArticleReviewInfo {
   sourceLinks?: string[]
   status: 'draft' | 'pending_review' | 'published'
   factCheckStatus: 'none' | 'pending' | 'approved' | 'rejected'
+  factCheckRejectionReason?: string
+  factCheckReviewedAt?: string
   views: number
   submittedAt?: string
   createdAt: string

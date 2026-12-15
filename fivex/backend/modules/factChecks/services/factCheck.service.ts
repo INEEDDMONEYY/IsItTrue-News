@@ -3,6 +3,7 @@ import { ROLES, type Role } from '../../../shared/constants/roles.js'
 import { factCheckRepository } from '../repositories/factCheck.repository.js'
 import { articleRepository } from '../../articles/repositories/article.repository.js'
 import { notificationService } from '../../notifications/services/notification.service.js'
+import { userRepository } from '../../users/repositories/user.repository.js'
 import { auditLogService } from '../../auditLogs/services/auditLog.service.js'
 import type { CreateFactCheckRequestInput } from '../validations/factCheck.validation.js'
 
@@ -48,6 +49,33 @@ export const factCheckService = {
     return factCheckRepository.findAll()
   },
 
+  async start(id: string, actingUser: string) {
+    const factCheck = await factCheckRepository.findById(id)
+    if (!factCheck) throw new AppError('Fact-check request not found.', 404)
+    if (factCheck.status !== 'pending') throw new AppError('Only pending fact-check requests can be started.', 409)
+
+    await factCheckRepository.setInReview(id, actingUser)
+    const [article, editor] = await Promise.all([
+      articleRepository.findById(factCheck.article.toString()),
+      userRepository.findById(actingUser),
+    ])
+    if (article) {
+      await notificationService.notify({
+        recipient: article.author.toString(),
+        type: 'fact-check',
+        title: 'Fact-check started',
+        message: `An editor has started a fact-check on your article "${article.title}".`,
+        priority: 'normal',
+        action: 'view',
+        actionLabel: 'Track fact-check',
+        href: '/dashboard/fact-checks',
+        relatedId: factCheck.article.toString(),
+        relatedType: 'article',
+        ...(editor ? { actor: { id: actingUser, name: editor.name } } : {}),
+      })
+    }
+  },
+
   async approve(id: string, actingUser: string) {
     const factCheck = await factCheckRepository.findById(id)
     if (!factCheck) {
@@ -65,8 +93,8 @@ export const factCheckService = {
       await notificationService.notify({
         recipient: article.author.toString(),
         type: 'fact-check',
-        title: 'Fact check approved',
-        message: `Your article "${article.title}" passed fact-check review.`,
+        title: 'Your article was fact-checked',
+        message: `Your article "${article.title}" passed fact-check review and is now published as fact-checked.`,
         priority: 'normal',
         action: 'view',
         actionLabel: 'View article',
