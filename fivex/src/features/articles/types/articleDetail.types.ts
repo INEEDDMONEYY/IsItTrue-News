@@ -1,4 +1,5 @@
 import type { Article } from '@/shared/types/article.types'
+import type { ArticleContentWarning } from './publicArticle.types'
 
 export interface ArticleComment {
   id: string
@@ -40,6 +41,7 @@ export interface ArticleDetail extends Article {
   /** Video the author attached to the article, with its optional cover image. */
   videoUrl?: string
   videoThumbnailUrl?: string
+  contentWarning?: ArticleContentWarning
   /** Topic tags the author gave the story. Mock stories have none. */
   tags?: ArticleTag[]
   /** Published correction notices, numbered per article. */

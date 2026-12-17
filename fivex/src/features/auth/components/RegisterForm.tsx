@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { useRegister } from '../hooks/useRegister'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 import { PasswordStrength } from './PasswordStrength'
@@ -12,7 +11,7 @@ export function RegisterForm() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [agreedToTerms, setAgreedToTerms] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
-  const { mutate, isPending, isSuccess, error } = useRegister()
+  const { mutate, isPending, error } = useRegister()
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -24,18 +23,6 @@ export function RegisterForm() {
     }
 
     mutate({ name, email, password })
-  }
-
-  if (isSuccess) {
-    return (
-      <div className="rounded-xl border border-verified/30 bg-verified/10 px-4 py-3 text-sm text-heading">
-        Account created! Check your email to verify your address, then{' '}
-        <Link to="/login" className="text-accent font-medium hover:text-accent-hover">
-          sign in
-        </Link>
-        .
-      </div>
-    )
   }
 
   return (

@@ -1,4 +1,4 @@
-import { useRef, type MouseEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { useCategories } from '@/features/categories/hooks/useCategories'
@@ -28,6 +28,26 @@ export function CategoryChipBar() {
   const endDrag = () => {
     drag.current.active = false
   }
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+
+    const onWheel = (event: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth) return
+
+      const delta = event.deltaY !== 0 ? event.deltaY : event.deltaX
+      if (delta === 0 || !event.cancelable) return
+
+      event.preventDefault()
+
+      const nextLeft = el.scrollLeft + delta
+      el.scrollLeft = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, nextLeft))
+    }
+
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [categories])
 
   // A drag should not follow a chip link when the mouse is released.
   const onClickCapture = (event: MouseEvent<HTMLDivElement>) => {

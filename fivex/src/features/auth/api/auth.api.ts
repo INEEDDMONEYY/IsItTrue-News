@@ -13,6 +13,8 @@ export const authApi = {
   me: () => apiClient.get<{ user: AuthUser }>(AUTH_ENDPOINTS.me),
   resendVerification: (email: string) =>
     apiClient.post<{ message: string }>(AUTH_ENDPOINTS.resendVerification, { email }),
+  verifyEmail: (code: string) =>
+    apiClient.post<{ message: string; user: AuthUser }>(AUTH_ENDPOINTS.verifyEmail, { code }),
   forgotPassword: (email: string) =>
     apiClient.post<{ message: string }>(AUTH_ENDPOINTS.forgotPassword, { email }),
   resetPassword: (payload: { token: string; password: string }) =>

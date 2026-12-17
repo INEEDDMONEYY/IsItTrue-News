@@ -1,10 +1,19 @@
 import { PageLoader } from '@/components/loaders/PageLoader'
 import { LoaderState } from '@/components/loaders/LoaderState'
-import { ReviewQueueCard } from '../components/ReviewQueueCard'
+import { PendingApprovalArticleCard } from '../components/PendingApprovalArticleCard'
 import { useReviewQueue } from '../hooks/useReviewQueue'
 
 export function PendingApprovalsPage() {
-  const { articles, isLoading, isError, approve, requestChanges } = useReviewQueue()
+  const {
+    articles,
+    isLoading,
+    isError,
+    markReviewing,
+    isMarkingReviewing,
+    assignArticle,
+    approve,
+    requestChanges,
+  } = useReviewQueue()
 
   return (
     <div>
@@ -23,11 +32,14 @@ export function PendingApprovalsPage() {
           Nothing is waiting for approval right now.
         </div>
       ) : (
-        <div className="flex flex-col gap-3 max-w-3xl">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {articles.map((article) => (
-            <ReviewQueueCard
+            <PendingApprovalArticleCard
               key={article.id}
               article={article}
+              onMarkReviewing={(id, editorialDeadline) => markReviewing({ id, editorialDeadline })}
+              isMarkingReviewing={isMarkingReviewing}
+              onAssign={(id, assigneeId) => assignArticle({ id, assigneeId })}
               onApprove={approve}
               onRequestChanges={(id, requirements, note) =>
                 requestChanges({ id, requirements, note: note || undefined })

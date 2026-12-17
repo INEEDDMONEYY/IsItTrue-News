@@ -49,8 +49,10 @@ interface WorkflowItem {
   slug: string
   status: string
   editorialDeadline?: string
+  reviewStartedAt?: string
   createdAt: string
   updatedAt: string
+  publishedAt?: string
   author?: { id?: string; name?: string } | null
 }
 
@@ -73,7 +75,16 @@ export interface InvestigationWorkflowItem extends WorkflowItem {
   workflowStage: InvestigationWorkflowStage
 }
 
-export type EditorialCalendarItem = ArticleWorkflowItem | InvestigationWorkflowItem
+export interface ClaimWorkflowItem {
+  kind: 'claim'
+  id: string
+  title: string
+  dueAt?: string
+  workflowStatus?: string
+  assessmentStatus?: string
+}
+
+export type EditorialCalendarItem = ArticleWorkflowItem | InvestigationWorkflowItem | ClaimWorkflowItem
 
 // The server computes editorial deadlines (30 days from each stage change), so updates send only the stage.
 export type EditorialWorkflowUpdate =

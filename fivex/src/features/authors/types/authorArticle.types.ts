@@ -24,6 +24,7 @@ export interface CreateArticleInput {
   articleImageUrl?: string
   articleVideoUrl?: string
   videoThumbnailUrl?: string
+  contentWarning?: import('@/features/articles/types/publicArticle.types').ArticleContentWarning
   socialLinks?: string[]
   sourceLinks?: string[]
   locations?: import('@/features/locations/types/location.types').AssociationInput[]

@@ -1,7 +1,7 @@
 import { env } from '../../../config/env.js'
 import { logger } from '../../../config/logger.js'
 import { mailService } from '../../../mail/mail.service.js'
-import { generateVerificationToken } from '../../../utils/tokens.js'
+import { generateVerificationCode } from '../../../utils/tokens.js'
 import { userRepository } from '../../users/repositories/user.repository.js'
 
 function verificationExpiryDate(): Date {
@@ -17,15 +17,17 @@ export async function issueAndSendVerificationEmail(user: {
   _id: unknown
   name: string
   email: string
-}): Promise<void> {
-  const { token, tokenHash } = generateVerificationToken()
-  await userRepository.setVerificationToken(String(user._id), tokenHash, verificationExpiryDate())
+}): Promise<boolean> {
+  const { code, codeHash } = generateVerificationCode()
+  await userRepository.setVerificationToken(String(user._id), codeHash, verificationExpiryDate())
 
   try {
-    await mailService.sendVerificationEmail({ name: user.name, email: user.email, token })
+    const receipt = await mailService.sendVerificationEmail({ name: user.name, email: user.email, code })
+    return receipt !== null
   } catch (error) {
     // Don't fail the request just because the mail provider hiccuped — log it so
     // it's visible in ops, the user can still request a resend.
     logger.error(`Failed to send verification email to ${user.email}`, error)
+    return false
   }
 }

@@ -7,7 +7,7 @@ export function ChangeEmailSection() {
   const { user } = useAuth()
   const [newEmail, setNewEmail] = useState('')
   const [currentPassword, setCurrentPassword] = useState('')
-  const { mutate, isPending, error, isSuccess, reset } = useChangeEmail()
+  const { mutate, isPending, error, data, reset } = useChangeEmail()
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -71,9 +71,9 @@ export function ChangeEmailSection() {
       </form>
 
       {error && <p className="text-sm text-disputed mt-3">{getErrorMessage(error)}</p>}
-      {isSuccess && (
-        <p className="text-sm text-verified mt-3">
-          Email updated. Check your new inbox for a verification link.
+      {data && (
+        <p className={`text-sm mt-3 ${data.verificationEmailSent ? 'text-verified' : 'text-disputed'}`}>
+          {data.message}
         </p>
       )}
     </section>

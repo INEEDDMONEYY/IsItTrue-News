@@ -36,11 +36,10 @@ export const mailService = {
     return deliver({ to, ...template, ...options })
   },
 
-  async sendVerificationEmail(params: { name: string; email: string; token: string }): Promise<MailReceipt | null> {
-    const verificationUrl = `${env.APP_URL}/verify-email?token=${encodeURIComponent(params.token)}`
+  async sendVerificationEmail(params: { name: string; email: string; code: string }): Promise<MailReceipt | null> {
     const template = verificationEmailTemplate({
       name: params.name,
-      verificationUrl,
+      code: params.code,
       expiresInMinutes: env.EMAIL_VERIFICATION_EXPIRES_IN_MINUTES,
     })
 

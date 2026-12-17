@@ -172,14 +172,17 @@ export const userController = {
       throw new AppError('You must be signed in to access this resource.', 401)
     }
     const { newEmail, currentPassword } = req.body as ChangeEmailInput
-    const user = await userService.changeOwnEmail(req.user.id, newEmail, currentPassword)
+    const { user, verificationEmailSent } = await userService.changeOwnEmail(req.user.id, newEmail, currentPassword)
     await auditLogService.record({
       eventType: 'auth.email_changed',
       actor: auditActor(req.user),
       resource: { type: 'user', id: req.user.id, title: user.name },
     })
     res.status(200).json({
-      message: 'Email updated. Please check your new inbox to verify it.',
+      message: verificationEmailSent
+        ? 'Email updated. Please check your new inbox to verify it.'
+        : 'Email updated, but we could not send the verification email. Please try again later.',
+      verificationEmailSent,
       user,
     })
   }),

@@ -123,6 +123,7 @@ export interface ClaimUpdate {
   reasoning?: string
   limitations?: string
   uncertainty?: string
+  dueAt?: string | null
 }
 
 export interface NewEvidence {

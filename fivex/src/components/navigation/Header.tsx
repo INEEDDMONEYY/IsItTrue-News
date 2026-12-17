@@ -32,6 +32,7 @@ import animatedLogo from '@/assets/isittrue-profile-animation.svg'
 
 const NAV_LINKS = [
   { label: 'Home', to: '/', description: 'Latest headlines and updates' },
+  { label: 'Business Spotlight', to: '/404', description: 'Highlighting local businesses worldwide' },
   { label: 'For You', to: '/for-you', description: 'News selected for your interests' },
   { label: 'Local', to: '/local', description: 'Stories happening near you' },
   { label: 'Fact Checks', to: '/fact-checks', description: 'Examine claims and evidence' },

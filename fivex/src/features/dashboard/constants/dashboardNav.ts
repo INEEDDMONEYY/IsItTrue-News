@@ -218,39 +218,115 @@ export function getDashboardNav(
       ...sortByLabel([
         ...shared,
 
-        // Editorial Workspace: one group, so the hub and its oversight pages are nested under it
+        // Editorial workspace, review, and analytics are nested navigation groups.
         {
           label: 'Editorial Workspace',
           to: '/dashboard/work-space',
           icon: Handshake,
           children: [
-            { label: 'Workspace Hub', to: '/dashboard/work-space', icon: Handshake, end: true },
-            /**The workflow stage can only be reviewing, fact-checking or scheduled. Published is set automatically and cannot be edited, and the editor cannot edit draft or submitted. The deadline is set from the workflow stage. */
-            { label: 'Editorial Calendar', to: '/dashboard/calendar', icon: CalendarDays },
-            { label: 'Workspace Review Queue', to: '/dashboard/review', icon: FileText },
-            { label: 'Article Approvals', to: '/dashboard/approvals', icon: ClipboardCheck },
-            { label: 'Fact Check Oversight', to: '/dashboard/fact-check-oversight', icon: ShieldCheck },
-            { label: 'Investigation Oversight', to: '/dashboard/investigation-oversight', icon: BriefcaseBusiness },
-            { label: 'Corrections Management', to: '/dashboard/corrections', icon: FileCheck2 },
-            { label: 'Flagged Articles', to: '/dashboard/flagged', icon: Flag },
+            {
+              label: 'Workspace Hub',
+              to: '/dashboard/work-space',
+              icon: Handshake,
+              end: true,
+            },
+            {
+              label: 'Collaboration Room',
+              to: '/dashboard/collaboration',
+              icon: UserPen,
+              premiumFeature: 'collaboration',
+            },
+            {
+              label: 'Editorial Calendar',
+              to: '/dashboard/calendar',
+              icon: CalendarDays,
+            },
           ],
         },
-         /**Source Verification is hidden until a source model exists (src/features/sources pages are empty, no backend module). */
-
-        // Editorial Analytics: one group, so the analytics pages are nested rather than listed flat
+        {
+          label: 'Review & Oversight',
+          to: '/dashboard/review',
+          icon: ClipboardCheck,
+          children: [
+            {
+              label: 'Review Queue',
+              to: '/dashboard/review',
+              icon: FileText,
+              end: true,
+            },
+            {
+              label: 'Article Approvals',
+              to: '/dashboard/approvals',
+              icon: ClipboardCheck,
+            },
+            {
+              label: 'Fact-check Oversight',
+              to: '/dashboard/fact-check-oversight',
+              icon: ShieldCheck,
+            },
+            {
+              label: 'Investigation Oversight',
+              to: '/dashboard/investigation-oversight',
+              icon: BriefcaseBusiness,
+            },
+            {
+              label: 'Corrections',
+              to: '/dashboard/corrections',
+              icon: FileCheck2,
+            },
+            {
+              label: 'Flagged Articles',
+              to: '/dashboard/flagged',
+              icon: Flag,
+            },
+          ],
+        },
         {
           label: 'Editorial Analytics',
           to: '/dashboard/analytics',
           icon: BarChart3,
           children: [
-            { label: 'Overview', to: '/dashboard/analytics', icon: BarChart3, end: true },
-            { label: 'Author Performance', to: '/dashboard/authors/metrics', icon: Users },
-            { label: 'Content Quality', to: '/dashboard/content-quality', icon: FileCheck2 },
-            { label: 'Editorial Workflow', to: '/dashboard/editorial-workflow', icon: ClipboardCheck },
-            { label: 'Fact-Check Analytics', to: '/dashboard/fact-check-analytics', icon: ShieldCheck },
-            { label: 'Investigation Analytics', to: '/dashboard/investigation-analytics', icon: BriefcaseBusiness },
-            { label: 'Article Performance', to: '/dashboard/article-performance', icon: FileText },
-            { label: 'Reports & Exports', to: '/dashboard/reports', icon: ScrollText },
+            {
+              label: 'Analytics Overview',
+              to: '/dashboard/analytics',
+              icon: BarChart3,
+              end: true,
+            },
+            {
+              label: 'Author Performance',
+              to: '/dashboard/authors/metrics',
+              icon: Users,
+            },
+            {
+              label: 'Content Quality',
+              to: '/dashboard/content-quality',
+              icon: FileCheck2,
+            },
+            {
+              label: 'Workflow Analytics',
+              to: '/dashboard/editorial-workflow',
+              icon: ClipboardCheck,
+            },
+            {
+              label: 'Fact-check Analytics',
+              to: '/dashboard/fact-check-analytics',
+              icon: ShieldCheck,
+            },
+            {
+              label: 'Investigation Analytics',
+              to: '/dashboard/investigation-analytics',
+              icon: BriefcaseBusiness,
+            },
+            {
+              label: 'Article Performance',
+              to: '/dashboard/article-performance',
+              icon: FileText,
+            },
+            {
+              label: 'Reports & Exports',
+              to: '/dashboard/reports',
+              icon: ScrollText,
+            },
           ],
         },
       ]),

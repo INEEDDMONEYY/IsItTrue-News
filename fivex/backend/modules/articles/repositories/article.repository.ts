@@ -75,12 +75,13 @@ export const articleRepository = {
       .sort({ submittedAt: 1, createdAt: 1 })
       .populate('author', 'name')
       .populate('reviewedBy', 'name')
+      .populate('assignee', 'name')
   },
 
   async findEditorialWorkflow(): Promise<ArticleDocument[]> {
     return Article.find()
       .select(
-        '_id title slug category status factCheckStatus editorialStage editorialDeadline submittedAt publishedAt createdAt updatedAt author assignee',
+        '_id title slug category status factCheckStatus editorialStage editorialDeadline reviewStartedAt submittedAt publishedAt createdAt updatedAt author assignee',
       )
       .sort({ editorialDeadline: 1, updatedAt: -1 })
       .populate('author', 'name')
@@ -238,7 +239,11 @@ export const articleRepository = {
 
   async updateEditorialWorkflow(
     id: string,
-    workflow: { editorialStage: ArticleEditorialStage; editorialDeadline: Date },
+    workflow: {
+      editorialStage: ArticleEditorialStage
+      editorialDeadline: Date
+      reviewStartedAt?: Date
+    },
   ): Promise<void> {
     await Article.updateOne(
       { _id: id },
@@ -246,6 +251,7 @@ export const articleRepository = {
         $set: {
           editorialStage: workflow.editorialStage,
           editorialDeadline: workflow.editorialDeadline,
+          ...(workflow.reviewStartedAt ? { reviewStartedAt: workflow.reviewStartedAt } : {}),
         },
       },
     )

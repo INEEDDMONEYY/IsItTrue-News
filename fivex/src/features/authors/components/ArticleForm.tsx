@@ -20,6 +20,8 @@ import { RichTextEditor } from './RichTextEditor'
 import { SubmitConfirmDialog } from './SubmitConfirmDialog'
 import { TagsInput } from './TagsInput'
 import { useLocationSearch } from '@/features/locations/hooks/useLocationSearch'
+import type { ArticleContentWarning } from '@/features/articles/types/publicArticle.types'
+import { ARTICLE_CONTENT_WARNING_LABELS } from '@/features/articles/constants/contentWarnings'
 import {
   GLOBAL_LOCATION_ID,
   type AssociationInput,
@@ -40,6 +42,7 @@ export interface ArticleFormValues {
   socialLinks: string[]
   sourceLinks: string[]
   locations: AssociationInput[]
+  contentWarning: ArticleContentWarning | null
 }
 
 export type ArticleFormIntent = 'draft' | 'submit'
@@ -213,6 +216,7 @@ export function ArticleForm({
   const [socialLinks, setSocialLinks] = useState<string[]>(initial?.socialLinks ?? [])
   const [sourceLinks, setSourceLinks] = useState<string[]>(initial?.sourceLinks ?? [])
   const [locations, setLocations] = useState<AssociationInput[]>(initial?.locations ?? [])
+  const [contentWarning, setContentWarning] = useState<ArticleContentWarning | null>(initial?.contentWarning ?? null)
   const [locationQuery, setLocationQuery] = useState('')
   const locationSearch = useLocationSearch(locationQuery)
 
@@ -229,8 +233,9 @@ export function ArticleForm({
       socialLinks,
       sourceLinks,
       locations,
+      contentWarning,
     }),
-    [title, excerpt, body, category, tags, articleImageUrl, articleVideoUrl, videoThumbnailUrl, socialLinks, sourceLinks, locations],
+    [title, excerpt, body, category, tags, articleImageUrl, articleVideoUrl, videoThumbnailUrl, socialLinks, sourceLinks, locations, contentWarning],
   )
 
   // Compared on the author's own picks, so the category falling back to the first one isn't an edit.
@@ -424,6 +429,33 @@ export function ArticleForm({
             </div>
 
             <ArticleCoverField value={articleImageUrl} onChange={setArticleImageUrl} />
+
+            <fieldset className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
+              <legend className="px-1 text-sm font-semibold text-heading">Content warning</legend>
+              <p className="text-xs text-text-muted">Optional. Choose the warning that best describes this article.</p>
+              {(Object.entries(ARTICLE_CONTENT_WARNING_LABELS) as [ArticleContentWarning, string][]).map(([value, label]) => (
+                <label key={value} className="flex items-start gap-2 text-sm text-text">
+                  <input
+                    type="radio"
+                    name="content-warning"
+                    value={value}
+                    checked={contentWarning === value}
+                    onChange={() => setContentWarning(value)}
+                    className="mt-0.5 accent-[var(--color-accent)]"
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+              {contentWarning && (
+                <button
+                  type="button"
+                  onClick={() => setContentWarning(null)}
+                  className="justify-self-start text-xs text-accent hover:underline"
+                >
+                  Remove content warning
+                </button>
+              )}
+            </fieldset>
 
             <div className="flex flex-col gap-1.5">
               <RichTextEditor value={body} onChange={setBody} placeholder="Write your story here..." />

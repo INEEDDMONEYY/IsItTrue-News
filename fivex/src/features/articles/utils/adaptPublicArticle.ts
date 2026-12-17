@@ -87,6 +87,7 @@ export function adaptPublicArticleDetail(article: PublicArticle): ArticleDetail 
     socialLinks: article.socialLinks ?? [],
     videoUrl: article.articleVideoUrl,
     videoThumbnailUrl: article.videoThumbnailUrl,
+    contentWarning: article.contentWarning,
     tags: toArticleTags(article.tags),
     corrections: article.corrections ?? [],
     likes: article.likes,

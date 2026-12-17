@@ -1,6 +1,7 @@
 import { apiClient } from '@/api/client'
 import type {
   ArticleWorkflowItem,
+  ClaimWorkflowItem,
   EditorAccount,
   EditorSettableArticleStage,
   InvestigationWorkflowItem,
@@ -22,6 +23,20 @@ export const editorialCalendarApi = {
       '/api/articles/editorial-workflow',
     )
     return data.articles
+  },
+
+  listClaims: async (): Promise<ClaimWorkflowItem[]> => {
+    const { data } = await apiClient.get<{ claims: Array<{ id: string; text: string; dueAt?: string; workflowStatus?: string; assessmentStatus?: string }> }>('/api/claims')
+    return data.claims
+      .filter((claim) => claim.dueAt && claim.workflowStatus !== 'completed')
+      .map((claim) => ({
+        kind: 'claim' as const,
+        id: claim.id,
+        title: claim.text,
+        dueAt: claim.dueAt,
+        workflowStatus: claim.workflowStatus,
+        assessmentStatus: claim.assessmentStatus,
+      }))
   },
 
   listInvestigations: async (): Promise<InvestigationWorkflowItem[]> => {

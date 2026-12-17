@@ -7,7 +7,6 @@ import { VideoSection } from '../components/VideoSection'
 import { useCategories } from '@/features/categories/hooks/useCategories'
 import { useLatestPosts } from '../hooks/useLatestPosts'
 import { useFeaturedArticle } from '../hooks/useFeaturedArticle'
-import { useTrendingArticles } from '../hooks/useTrendingArticles'
 import { useHomeVideos } from '../hooks/useHomeVideos'
 import type { Article } from '@/shared/types/article.types'
 import dayjs from '@/lib/dayjs'
@@ -35,17 +34,17 @@ export function HomePage() {
   const { categories } = useCategories()
   const latestPosts = useLatestPosts()
   const featured = useFeaturedArticle()
-  const trending = useTrendingArticles(HERO_SIDE_COUNT)
   const homeVideos = useHomeVideos()
 
   return (
     <div className="py-6 md:py-10 flex flex-col gap-10">
       <AdSlot placement="header" />
+      {/** 
       <AdSlot placement="exclusive_homepage_sponsor" page="home" />
-
+        */}
       <section className="grid grid-cols-1 lg:grid-cols-[260px_1fr_320px] gap-6">
         <div className="flex flex-col gap-8">
-          {trending.articles.slice(0, HERO_SIDE_COUNT).map((article) => (
+          {latestPosts.articles.slice(0, HERO_SIDE_COUNT).map((article) => (
             <SideStory key={article.id} article={article} />
           ))}
         </div>
@@ -55,7 +54,7 @@ export function HomePage() {
         <div className="flex flex-col gap-6">
           {/* Sits above the list so new posts push the list down, never the ad. */}
           <AdSlot placement="sidepage" page="home" />
-          <AdSlot placement="section_ad" page="home" />
+          {/**<AdSlot placement="section_ad" page="home" />*/}
           <LatestPostsList
             articles={latestPosts.articles}
             isLoading={latestPosts.isLoading}
@@ -69,10 +68,11 @@ export function HomePage() {
       ))}
 
       <VideoSection videos={homeVideos.videos} />
-
+      {/**   
       <AdSlot placement="sponsored_article" page="home" />
       <AdSlot placement="homepage_sponsor" page="home" />
       <AdSlot placement="selected_page" page="home" layout="split" />
+      */}
     </div>
   )
 }

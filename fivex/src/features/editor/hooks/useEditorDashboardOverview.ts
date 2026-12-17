@@ -54,5 +54,5 @@ export function useEditorDashboardOverview() {
 
   const sources = { ...workspace.sources, editors }
 
-  return { workspace, sources, items, now, editors, assign }
+  return { workspace, sources, items, now, editors, assign, user }
 }

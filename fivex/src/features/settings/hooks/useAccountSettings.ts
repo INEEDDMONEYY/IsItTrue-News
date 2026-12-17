@@ -20,7 +20,7 @@ export function useChangeEmail() {
 
   return useMutation({
     mutationFn: (payload: ChangeEmailPayload) => settingsService.changeEmail(payload),
-    onSuccess: (user) => {
+    onSuccess: ({ user }) => {
       updateUser({ email: user.email })
     },
   })

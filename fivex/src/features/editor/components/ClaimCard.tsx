@@ -79,6 +79,7 @@ export function ClaimCard({ claim, currentUserId, onSave, onDelete, onTake, onAd
   const [status, setStatus] = useState<ClaimStatus>(claim.status)
   const [evidenceStatus, setEvidenceStatus] = useState<EvidenceStatus>(claim.evidenceStatus)
   const [summary, setSummary] = useState(claim.evidenceSummary ?? '')
+  const [dueAt, setDueAt] = useState(claim.dueAt ? claim.dueAt.slice(0, 10) : '')
   const [sources, setSources] = useState(claim.sources.join('\n'))
   const [narrative, setNarrative] = useState({
     conclusion: claim.assessment?.conclusion ?? '',
@@ -92,7 +93,8 @@ export function ClaimCard({ claim, currentUserId, onSave, onDelete, onTake, onAd
   const isMine = Boolean(currentUserId) && claim.assignee?.id === currentUserId
   // An escalated claim is on hold for everyone until an admin resolves it.
   const onHold = claim.workflowStatus === 'escalated'
-  const canEdit = isMine && !onHold
+  const factCheckCompleted = claim.workflowStatus === 'completed'
+  const canEdit = isMine && !onHold && !factCheckCompleted
 
   const statusChanged = status !== claim.status
   // A new conclusion takes whatever reasoning is written; an unchanged one only sends what was edited.
@@ -105,6 +107,7 @@ export function ClaimCard({ claim, currentUserId, onSave, onDelete, onTake, onAd
     evidenceStatus !== claim.evidenceStatus ||
     summary.trim() !== (claim.evidenceSummary ?? '') ||
     parseSources(sources).join('\n') !== claim.sources.join('\n') ||
+    (dueAt || null) !== (claim.dueAt ? claim.dueAt.slice(0, 10) : null) ||
     narrativeChanges.length > 0
 
   const run = async (action: () => Promise<unknown>, fallback: string) => {
@@ -122,6 +125,7 @@ export function ClaimCard({ claim, currentUserId, onSave, onDelete, onTake, onAd
       evidenceStatus,
       evidenceSummary: summary.trim(),
       sources: parseSources(sources),
+      dueAt: dueAt || null,
     }
     for (const { key } of narrativeChanges) changes[key] = narrative[key].trim()
     return run(() => onSave(changes), 'Couldn’t save this claim.')
@@ -201,6 +205,19 @@ export function ClaimCard({ claim, currentUserId, onSave, onDelete, onTake, onAd
           </select>
         </label>
       </div>
+
+      {!factCheckCompleted && (
+        <label className="mt-3 block max-w-xs text-xs font-medium text-text-muted">
+          Fact-check deadline
+          <input
+            type="date"
+            className={fieldClass}
+            value={dueAt}
+            disabled={!canEdit}
+            onChange={(event) => setDueAt(event.target.value)}
+          />
+        </label>
+      )}
 
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <label className="block text-xs font-medium text-text-muted">

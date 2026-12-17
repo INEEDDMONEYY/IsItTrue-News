@@ -10,6 +10,12 @@ export interface ChangeEmailPayload {
   currentPassword: string
 }
 
+export interface ChangeEmailResponse {
+  message: string
+  verificationEmailSent: boolean
+  user: AuthUser
+}
+
 export interface ChangePasswordPayload {
   currentPassword: string
   newPassword: string
@@ -20,7 +26,7 @@ export const settingsApi = {
     apiClient.patch<{ message: string; user: AuthUser }>('/api/users/me', payload),
 
   changeEmail: (payload: ChangeEmailPayload) =>
-    apiClient.patch<{ message: string; user: AuthUser }>('/api/users/me/email', payload),
+    apiClient.patch<ChangeEmailResponse>('/api/users/me/email', payload),
 
   changePassword: (payload: ChangePasswordPayload) =>
     apiClient.patch<{ message: string }>('/api/users/me/password', payload),

@@ -7,6 +7,14 @@ export const reviewQueueApi = {
     return data.articles
   },
 
+  setReviewing: async (id: string, editorialDeadline: string): Promise<void> => {
+    await apiClient.patch(`/api/articles/${id}/editorial-workflow`, { editorialStage: 'reviewing', editorialDeadline })
+  },
+
+  assign: async (id: string, assigneeId: string): Promise<void> => {
+    await apiClient.patch(`/api/articles/${id}/assignee`, { assigneeId })
+  },
+
   approve: async (id: string): Promise<void> => {
     await apiClient.post(`/api/articles/${id}/approve`)
   },

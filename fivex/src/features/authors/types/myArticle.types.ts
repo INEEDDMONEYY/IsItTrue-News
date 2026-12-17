@@ -12,6 +12,7 @@ export interface MyArticle extends ArticleReviewInfo {
   articleImageUrl?: string
   articleVideoUrl?: string
   videoThumbnailUrl?: string
+  contentWarning?: import('@/features/articles/types/publicArticle.types').ArticleContentWarning
   socialLinks?: string[]
   sourceLinks?: string[]
   status: 'draft' | 'pending_review' | 'published'
@@ -33,6 +34,7 @@ export interface UpdateArticleInput {
   articleImageUrl?: string | null
   articleVideoUrl?: string | null
   videoThumbnailUrl?: string | null
+  contentWarning?: import('@/features/articles/types/publicArticle.types').ArticleContentWarning | null
   socialLinks?: string[]
   sourceLinks?: string[]
 }

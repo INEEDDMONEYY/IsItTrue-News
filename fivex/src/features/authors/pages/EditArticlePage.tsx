@@ -31,6 +31,7 @@ export function EditArticlePage() {
         articleImageUrl: values.articleImageUrl,
         articleVideoUrl: values.articleVideoUrl,
         videoThumbnailUrl: values.videoThumbnailUrl,
+        contentWarning: values.contentWarning,
         socialLinks: values.socialLinks,
         sourceLinks: values.sourceLinks,
       })
@@ -96,6 +97,7 @@ export function EditArticlePage() {
           articleImageUrl: article.articleImageUrl ?? null,
           articleVideoUrl: article.articleVideoUrl ?? null,
           videoThumbnailUrl: article.videoThumbnailUrl ?? null,
+          contentWarning: article.contentWarning ?? null,
           socialLinks: article.socialLinks,
           sourceLinks: article.sourceLinks,
         }}

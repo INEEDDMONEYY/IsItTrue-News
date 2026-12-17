@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { adClickUrl, adsApi, type AdRequest, type PublicAd } from '../api/ads.api'
 import { usePublicAd } from '../hooks/usePublicAd'
 
@@ -141,9 +141,69 @@ function useImpressionTracking(node: HTMLElement | null, campaignId: string) {
   }, [node, campaignId])
 }
 
-// Renders nothing when there is no live campaign, so an empty slot leaves no gap or placeholder on the public site.
+const placeholderClaims = new Map<string, symbol>()
+const placeholderListeners = new Map<string, Set<() => void>>()
+
+function notifyPlaceholderListeners(key: string) {
+  placeholderListeners.get(key)?.forEach((listener) => listener())
+}
+
+function placeholderKey(request: AdRequest) {
+  return JSON.stringify([request.placement, request.page ?? null, request.category ?? null])
+}
+
+function usePlaceholderVisible(request: AdRequest, enabled: boolean) {
+  const owner = useRef(Symbol('ad-placeholder'))
+  const key = placeholderKey(request)
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    if (!enabled) return
+
+    const effectOwner = owner.current
+    if (!placeholderClaims.has(key)) placeholderClaims.set(key, effectOwner)
+
+    const update = () => {
+      if (!placeholderClaims.has(key)) placeholderClaims.set(key, effectOwner)
+      setVisible(placeholderClaims.get(key) === effectOwner)
+    }
+    const listeners = placeholderListeners.get(key) ?? new Set<() => void>()
+    listeners.add(update)
+    placeholderListeners.set(key, listeners)
+    update()
+
+    return () => {
+      listeners.delete(update)
+      if (listeners.size === 0) placeholderListeners.delete(key)
+      if (placeholderClaims.get(key) === effectOwner) {
+        placeholderClaims.delete(key)
+        notifyPlaceholderListeners(key)
+      }
+    }
+  }, [enabled, key])
+
+  return visible
+}
+
+function AdPlaceholder({ placement, className }: { placement: AdRequest['placement']; className: string }) {
+  return (
+    <div
+      role="group"
+      aria-label="Advertisement placeholder"
+      className={`flex w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-card text-center ${className}`}
+      style={{ aspectRatio: RATIO[placement] }}
+    >
+      <div className="px-4 py-3">
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-text-dim">Advertisement</p>
+        <p className="mt-1 text-xs text-text-muted">Reserved advertising space</p>
+      </div>
+    </div>
+  )
+}
+
 export function AdSlot({ className = '', layout = 'stacked', ...request }: AdSlotProps) {
   const ad = usePublicAd(request)
-  if (!ad) return null
+  const showPlaceholder = usePlaceholderVisible(request, !ad)
+  if (!ad) return showPlaceholder ? <AdPlaceholder placement={request.placement} className={className} /> : null
   return <AdCreative ad={ad} className={className} split={layout === 'split'} />
 }

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { isAxiosError } from 'axios'
 import { useLogin } from '../hooks/useLogin'
 import { getErrorMessage } from '@/lib/getErrorMessage'
 
@@ -7,7 +8,13 @@ export function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(false)
+  const navigate = useNavigate()
   const { mutate, isPending, error } = useLogin()
+
+  const needsEmailVerification =
+    isAxiosError(error) &&
+    error.response?.status === 403 &&
+    /verify your email/i.test(getErrorMessage(error))
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -62,9 +69,18 @@ export function LoginForm() {
       </label>
 
       {error && (
-        <p role="alert" className="text-sm text-disputed">
-          {getErrorMessage(error)}
-        </p>
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-disputed/30 bg-disputed/10 px-3.5 py-3">
+          <p className="text-sm text-disputed">{getErrorMessage(error)}</p>
+          {needsEmailVerification && (
+            <button
+              type="button"
+              onClick={() => navigate('/verify-email', { state: { email }, replace: true })}
+              className="shrink-0 rounded-lg bg-heading px-3 py-1.5 text-sm font-medium text-bg hover:opacity-90"
+            >
+              Verify
+            </button>
+          )}
+        </div>
       )}
 
       <button

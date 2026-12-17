@@ -36,11 +36,12 @@ export const authController = {
   }),
 
   verifyEmail: asyncHandler(async (req: Request, res: Response) => {
-    const { token } = req.body as VerifyEmailInput
-    const userId = await authService.verifyEmail(token)
-    await auditLogService.record({ eventType: 'auth.email_verified', actor: { id: userId }, ipAddress: req.ip })
+    const { code } = req.body as VerifyEmailInput
+    const { user, accessToken, refreshToken } = await authService.verifyEmail(code)
+    setAuthCookies(res, { accessToken, refreshToken })
+    await auditLogService.record({ eventType: 'auth.email_verified', actor: { id: String(user._id) }, ipAddress: req.ip })
 
-    res.status(200).json({ message: 'Email verified successfully. You can now sign in.' })
+    res.status(200).json({ message: 'Email verified successfully.', user })
   }),
 
   forgotPassword: asyncHandler(async (req: Request, res: Response) => {

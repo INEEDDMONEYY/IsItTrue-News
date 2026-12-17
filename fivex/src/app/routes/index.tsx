@@ -22,6 +22,7 @@ import { CategoryPage } from '@/features/categories/pages/CategoryPage'
 import { TagPage } from '@/features/tags/pages/TagPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { VerifyEmailPage } from '@/features/auth/pages/VerifyEmailPage'
 import { OrganizationSignUpPage } from '@/features/auth/pages/OrganizationSignUpPage'
 import { ProfilePage } from '@/features/auth/pages/ProfilePage'
 import { AdminDashboardPage } from '@/features/admin/pages/AdminDashboardPage'
@@ -359,6 +360,7 @@ export const router = createBrowserRouter([
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> },
       { path: '/register', element: <RegisterPage /> },
+      { path: '/verify-email', element: <VerifyEmailPage /> },
       { path: '/organizations/signup', element: <OrganizationSignUpPage /> },
     ],
   },

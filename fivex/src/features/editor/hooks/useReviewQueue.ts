@@ -18,8 +18,20 @@ export function useReviewQueue() {
   const onDecision = () => {
     queryClient.invalidateQueries({ queryKey: PENDING_KEY })
     queryClient.invalidateQueries({ queryKey: CHANGES_REQUESTED_KEY })
+    queryClient.invalidateQueries({ queryKey: ['editor', 'editorial-calendar'] })
     queryClient.invalidateQueries({ queryKey: ['articles'] })
   }
+
+  const reviewMutation = useMutation({
+    mutationFn: ({ id, editorialDeadline }: { id: string; editorialDeadline: string }) =>
+      reviewQueueApi.setReviewing(id, editorialDeadline),
+    onSuccess: onDecision,
+  })
+
+  const assignMutation = useMutation({
+    mutationFn: ({ id, assigneeId }: { id: string; assigneeId: string }) => reviewQueueApi.assign(id, assigneeId),
+    onSuccess: onDecision,
+  })
 
   const approveMutation = useMutation({
     mutationFn: (id: string) => reviewQueueApi.approve(id),
@@ -36,6 +48,9 @@ export function useReviewQueue() {
     articles: query.data ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
+    markReviewing: reviewMutation.mutateAsync,
+    isMarkingReviewing: reviewMutation.isPending,
+    assignArticle: assignMutation.mutateAsync,
     approve: approveMutation.mutateAsync,
     requestChanges: requestChangesMutation.mutateAsync,
   }

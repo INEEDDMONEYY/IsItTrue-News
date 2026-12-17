@@ -6,14 +6,16 @@ import type {
 
 export const editorialCalendarService = {
   async listWorkflowItems(): Promise<EditorialCalendarItem[]> {
-    const [articles, investigations] = await Promise.all([
+    const [articles, investigations, claims] = await Promise.all([
       editorialCalendarApi.listArticles(),
       editorialCalendarApi.listInvestigations(),
+      editorialCalendarApi.listClaims(),
     ])
 
     return [
       ...articles.map((article) => ({ ...article, kind: 'article' as const })),
       ...investigations.map((investigation) => ({ ...investigation, kind: 'investigation' as const })),
+      ...claims,
     ]
   },
 

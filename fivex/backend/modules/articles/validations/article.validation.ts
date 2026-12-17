@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { ARTICLE_STATUSES } from '../constants/articleStatus.js'
 import { EDITOR_SETTABLE_ARTICLE_STAGES } from '../constants/editorialWorkflow.js'
-import { associationItemSchema } from '../../locations/validations/location.validation.js'
 
 // Same ceiling the request parser enforces (see middleware/articleBodyParser.ts), stated as a readable error.
 const MAX_BODY_CHARACTERS = 200_000
@@ -77,6 +76,17 @@ export type ToggleRequirementInput = z.infer<typeof toggleRequirementSchema>
 // The deadline is computed on the server (see resolveEditorialDeadline), so clients send only the stage.
 export const updateEditorialWorkflowSchema = z.object({
   editorialStage: z.enum(EDITOR_SETTABLE_ARTICLE_STAGES),
+  editorialDeadline: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid review deadline').optional(),
+}).superRefine((input, context) => {
+  if (input.editorialStage !== 'reviewing') return
+  if (!input.editorialDeadline) {
+    context.addIssue({ code: 'custom', message: 'A review deadline is required', path: ['editorialDeadline'] })
+    return
+  }
+  const deadline = new Date(`${input.editorialDeadline}T23:59:59.999Z`)
+  if (Number.isNaN(deadline.getTime())) {
+    context.addIssue({ code: 'custom', message: 'Choose a valid review deadline', path: ['editorialDeadline'] })
+  }
 })
 
 export type UpdateEditorialWorkflowInput = z.infer<typeof updateEditorialWorkflowSchema>

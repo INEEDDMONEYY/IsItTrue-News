@@ -19,8 +19,15 @@ interface WorkflowCardProps {
 }
 
 export function WorkflowCard({ item, onSave, isSaving }: WorkflowCardProps) {
-  const stage = item.kind === 'article' ? item.editorialStage : item.workflowStage
+  const stage =
+    item.kind === 'article'
+      ? item.editorialStage
+      : item.kind === 'investigation'
+        ? item.workflowStage
+        : 'claim'
   const [selectedStage, setSelectedStage] = useState(stage)
+
+  if (item.kind === 'claim') return null
 
   // Articles outside the editor-settable stages (draft, submitted, published) are read-only here.
   const isArticleLocked =
@@ -32,6 +39,9 @@ export function WorkflowCard({ item, onSave, isSaving }: WorkflowCardProps) {
     : investigationStageLabels[item.workflowStage]
   const deadlineLabel = item.editorialDeadline
     ? new Date(item.editorialDeadline).toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
+    : null
+  const reviewStartedLabel = item.kind === 'article' && item.reviewStartedAt
+    ? new Date(item.reviewStartedAt).toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
     : null
 
   const save = async () => {
@@ -92,8 +102,13 @@ export function WorkflowCard({ item, onSave, isSaving }: WorkflowCardProps) {
           </label>
         )}
         <div className="text-xs font-medium text-text-muted">
-          Editorial deadline
-          <p className="mt-1 text-sm text-heading">{deadlineLabel ?? 'Set when a stage is chosen'}</p>
+          {item.kind === 'article' && item.editorialStage === 'fact_checking'
+            ? 'Fact-checking deadline'
+            : 'Editorial deadline'}
+          {item.kind === 'article' && item.editorialStage === 'fact_checking' && (
+            <p className="mt-1 text-[10px] text-sky-700">Currently being fact checked</p>
+          )}
+          <p className="mt-1 text-sm text-heading">{deadlineLabel ?? 'No Date Set Yet'}</p>
         </div>
         {!isArticleLocked && (
           <button
@@ -108,6 +123,12 @@ export function WorkflowCard({ item, onSave, isSaving }: WorkflowCardProps) {
         )}
       </div>
       <p className="mt-2 text-xs text-card-text-muted">Current stage: {label}</p>
+      {item.kind === 'article' && item.editorialStage === 'reviewing' && (
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-card-text-muted">
+          {reviewStartedLabel && <span>Review started: {reviewStartedLabel}</span>}
+          {deadlineLabel && <span>Review deadline: {deadlineLabel}</span>}
+        </div>
+      )}
     </article>
   )
 }

@@ -30,6 +30,7 @@ export const updateClaimSchema = z
     reasoning: z.string().trim().max(4000, 'Reasoning is too long'),
     limitations: z.string().trim().max(2000, 'Limitations are too long'),
     uncertainty: z.string().trim().max(2000, 'Uncertainty is too long'),
+    dueAt: z.string().date('Use a date like 2026-03-31.').nullable().optional(),
   })
   .strict()
   .partial()

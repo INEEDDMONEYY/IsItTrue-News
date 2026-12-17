@@ -282,7 +282,7 @@ export const articleService = {
   async updateEditorialWorkflow(
     id: string,
     actingUser: ActingUser,
-    workflow: { editorialStage: EditorSettableArticleStage },
+    workflow: { editorialStage: EditorSettableArticleStage; editorialDeadline?: string },
   ) {
     if (actingUser.role !== ROLES.EDITOR && actingUser.role !== ROLES.ADMIN) {
       throw new AppError('Only an editor or admin can update editorial workflow.', 403)
@@ -293,15 +293,50 @@ export const articleService = {
     if (currentStage === 'published') {
       throw new AppError('Published articles cannot change editorial stage.', 409)
     }
-    const editorialDeadline = resolveEditorialDeadline({
-      previousStage: currentStage,
-      previousDeadline: article.editorialDeadline ?? null,
-      nextStage: workflow.editorialStage,
-    })
+    const selectedReviewDeadline = workflow.editorialDeadline
+      ? new Date(`${workflow.editorialDeadline}T23:59:59.999Z`)
+      : null
+
+    const editorialDeadline = workflow.editorialStage === 'reviewing' && selectedReviewDeadline
+      ? selectedReviewDeadline
+      : resolveEditorialDeadline({
+          previousStage: currentStage,
+          previousDeadline: article.editorialDeadline ?? null,
+          nextStage: workflow.editorialStage,
+        })
+
+    const enteringReview = currentStage !== 'reviewing' && workflow.editorialStage === 'reviewing'
     await articleRepository.updateEditorialWorkflow(id, {
       editorialStage: workflow.editorialStage,
       editorialDeadline,
+      ...(enteringReview ? { reviewStartedAt: new Date() } : {}),
     })
+
+    if (currentStage !== 'reviewing' && workflow.editorialStage === 'reviewing') {
+      try {
+        const [author, reviewer] = await Promise.all([
+          userRepository.findById(article.author.toString()),
+          userRepository.findById(actingUser.id),
+        ])
+        if (author) {
+          await notificationService.notify({
+            recipient: author._id.toString(),
+            type: 'editorial',
+            title: 'Your article is being reviewed',
+            message: `"${article.title}" is now under review${reviewer ? ` by ${reviewer.name}` : ''}.`,
+            priority: 'normal',
+            action: 'view',
+            actionLabel: 'View article status',
+            href: '/dashboard/submissions',
+            relatedId: article._id.toString(),
+            relatedType: 'article',
+            ...(reviewer ? { actor: { id: reviewer._id.toString(), name: reviewer.name } } : {}),
+          })
+        }
+      } catch (error) {
+        logger.error('Failed to notify author that their article is being reviewed.', error)
+      }
+    }
   },
 
   async assignArticle(id: string, actingUser: ActingUser, assigneeId: string | null) {
@@ -552,6 +587,9 @@ export const articleService = {
     }
     if (article.status !== ARTICLE_STATUSES.PENDING_REVIEW) {
       throw new AppError('Only articles awaiting review can be approved.', 400)
+    }
+    if (!article.assignee) {
+      throw new AppError('Assign an editor to this article before approving it.', 409)
     }
 
     await articleRepository.recordReview(id, { status: ARTICLE_STATUSES.PUBLISHED, reviewerId: reviewer.id })

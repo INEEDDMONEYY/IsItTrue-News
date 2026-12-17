@@ -28,6 +28,11 @@ export const authService = {
     return response.data
   },
 
+  async verifyEmail(code: string) {
+    const response = await authApi.verifyEmail(code)
+    return response.data
+  },
+
   async forgotPassword(email: string) {
     const response = await authApi.forgotPassword(email)
     return response.data

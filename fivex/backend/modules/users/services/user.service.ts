@@ -367,8 +367,8 @@ export const userService = {
       throw new AppError('Account not found.', 404)
     }
 
-    await issueAndSendVerificationEmail(updatedUser)
-    return updatedUser
+    const verificationEmailSent = await issueAndSendVerificationEmail(updatedUser)
+    return { user: updatedUser, verificationEmailSent }
   },
 
   async changeOwnPassword(userId: string, currentPassword: string, newPassword: string) {

@@ -8,6 +8,8 @@ export function useLatestPosts(limit = 5) {
     queryFn: () => publicArticlesApi.listLatest(limit),
     select: (articles) => articles.map(adaptPublicArticle),
     staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
   })
 
   return { articles: query.data ?? [], isLoading: query.isLoading, isError: query.isError }

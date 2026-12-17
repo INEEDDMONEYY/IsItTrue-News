@@ -7,6 +7,7 @@ import { hashToken } from '../../../utils/tokens.js'
 import { userRepository } from '../../users/repositories/user.repository.js'
 import { issueAndSendVerificationEmail } from './emailVerification.service.js'
 import type { LoginInput, RegisterInput } from '../validations/auth.validation.js'
+import type { UserDocument } from '../../users/models/User.js'
 
 const MIN_RESEND_INTERVAL_MS = 60 * 1000
 
@@ -54,16 +55,25 @@ export const authService = {
     await issueAndSendVerificationEmail(user)
   },
 
-  async verifyEmail(token: string): Promise<string> {
-    const tokenHash = hashToken(token)
-    const user = await userRepository.findByVerificationTokenHash(tokenHash)
+  async verifyEmail(code: string): Promise<{ user: UserDocument; accessToken: string; refreshToken: string }> {
+    const codeHash = hashToken(code)
+    const account = await userRepository.findByVerificationTokenHash(codeHash)
 
-    if (!user || !user.emailVerificationExpires || user.emailVerificationExpires.getTime() < Date.now()) {
-      throw new AppError('This verification link is invalid or has expired.', 400)
+    if (!account || !account.emailVerificationExpires || account.emailVerificationExpires.getTime() < Date.now()) {
+      throw new AppError('This verification code is invalid or has expired.', 400)
     }
 
-    await userRepository.markEmailVerified(String(user._id))
-    return String(user._id)
+    await userRepository.markEmailVerified(String(account._id))
+    const user = await userRepository.findById(String(account._id))
+    if (!user) {
+      throw new AppError('Account not found.', 404)
+    }
+
+    return {
+      user,
+      accessToken: signAccessToken({ sub: String(user._id), email: user.email, role: user.role }),
+      refreshToken: signRefreshToken({ sub: String(user._id) }),
+    }
   },
 
   async login(input: LoginInput) {

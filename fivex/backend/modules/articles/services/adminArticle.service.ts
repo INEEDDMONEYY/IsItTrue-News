@@ -61,6 +61,7 @@ function toListRow(article: ArticleDocument) {
     dislikes: article.dislikesCount,
     editorialStage: article.editorialStage ?? null,
     editorialDeadline: toIso(article.editorialDeadline),
+    reviewStartedAt: toIso(article.reviewStartedAt),
     createdAt: article.createdAt.toISOString(),
     updatedAt: article.updatedAt.toISOString(),
     publishedAt: toIso(article.publishedAt),

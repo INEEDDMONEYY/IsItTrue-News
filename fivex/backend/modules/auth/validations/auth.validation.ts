@@ -37,10 +37,16 @@ export const resendVerificationSchema = z.object({
 export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>
 
 export const verifyEmailSchema = z.object({
-  token: z.string().min(1, 'A verification token is required'),
+  code: z.string().trim().regex(/^\d{6}$/, 'The verification code must be 6 digits'),
 })
 
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>
+
+export const verifyAdvertiserEmailSchema = z.object({
+  token: z.string().min(1, 'A verification token is required'),
+})
+
+export type VerifyAdvertiserEmailInput = z.infer<typeof verifyAdvertiserEmailSchema>
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email('Please provide a valid email address'),

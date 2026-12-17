@@ -2,6 +2,8 @@
 // (/api/articles/category/:slug, /api/articles/tag/:slug, etc.) — this is
 // the real backend Article document, not the mock `Article` type used
 // elsewhere in the UI.
+export type ArticleContentWarning = 'graphic' | 'sensitive' | 'opinion'
+
 export interface PublicArticleAuthor {
   id: string
   name: string
@@ -35,6 +37,7 @@ export interface PublicArticle {
   articleImageUrl?: string
   articleVideoUrl?: string
   videoThumbnailUrl?: string
+  contentWarning?: ArticleContentWarning
   author: PublicArticleAuthor
   views: number
   likes: number

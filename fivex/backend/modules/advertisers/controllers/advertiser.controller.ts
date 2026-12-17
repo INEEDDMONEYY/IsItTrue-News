@@ -7,7 +7,7 @@ import type {
   LoginInput,
   ResendVerificationInput,
   ResetPasswordInput,
-  VerifyEmailInput,
+  VerifyAdvertiserEmailInput,
 } from '../../auth/validations/auth.validation.js'
 import { advertiserRepository } from '../repositories/advertiser.repository.js'
 import { advertiserAuthService } from '../services/advertiserAuth.service.js'
@@ -39,7 +39,7 @@ export const advertiserController = {
   }),
 
   verifyEmail: asyncHandler(async (req: Request, res: Response) => {
-    await advertiserAuthService.verifyEmail((req.body as VerifyEmailInput).token)
+    await advertiserAuthService.verifyEmail((req.body as VerifyAdvertiserEmailInput).token)
     res.status(200).json({ message: 'Email verified successfully. You can now sign in.' })
   }),
 

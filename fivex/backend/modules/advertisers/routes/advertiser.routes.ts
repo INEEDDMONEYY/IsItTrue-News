@@ -8,7 +8,7 @@ import {
   loginSchema,
   resendVerificationSchema,
   resetPasswordSchema,
-  verifyEmailSchema,
+  verifyAdvertiserEmailSchema,
 } from '../../auth/validations/auth.validation.js'
 import { advertiserController } from '../controllers/advertiser.controller.js'
 import { advertiserWorkspaceController } from '../controllers/advertiserWorkspace.controller.js'
@@ -33,7 +33,7 @@ router.post(
   validate(resendVerificationSchema),
   advertiserController.resendVerification,
 )
-router.post('/auth/verify-email', authRateLimiter, validate(verifyEmailSchema), advertiserController.verifyEmail)
+router.post('/auth/verify-email', authRateLimiter, validate(verifyAdvertiserEmailSchema), advertiserController.verifyEmail)
 router.post('/auth/login', authRateLimiter, validate(loginSchema), advertiserController.login)
 router.post('/auth/logout', advertiserController.logout)
 router.get('/auth/me', authenticateAdvertiser, advertiserController.me)

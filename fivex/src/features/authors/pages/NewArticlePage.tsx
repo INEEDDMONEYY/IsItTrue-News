@@ -24,6 +24,7 @@ export function NewArticlePage() {
         articleImageUrl: values.articleImageUrl ?? undefined,
         articleVideoUrl: values.articleVideoUrl ?? undefined,
         videoThumbnailUrl: values.videoThumbnailUrl ?? undefined,
+        contentWarning: values.contentWarning ?? undefined,
         socialLinks: values.socialLinks.length ? values.socialLinks : undefined,
         sourceLinks: values.sourceLinks.length ? values.sourceLinks : undefined,
         locations: values.locations.length ? values.locations : undefined,

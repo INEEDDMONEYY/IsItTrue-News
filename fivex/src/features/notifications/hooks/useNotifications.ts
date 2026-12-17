@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { notificationsApi } from '@/features/notifications/api/notifications.api'
+import { DASHBOARD_NAV_COUNTS_KEY } from '@/features/dashboard/hooks/useDashboardNavCounts'
 import type {
   Notification,
   NotificationFilter,
@@ -27,8 +28,22 @@ export function useNotifications() {
     update: (current: Notification[]) => Notification[],
     request: Promise<unknown>,
   ) => {
-    queryClient.setQueryData<Notification[]>(NOTIFICATIONS_QUERY_KEY, (current) => update(current ?? []))
-    request.catch(() => queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY }))
+    queryClient.setQueryData<Notification[]>(NOTIFICATIONS_QUERY_KEY, (current) => {
+      const next = update(current ?? [])
+      const unread = next.filter((notification) => !notification.read).length
+      queryClient.setQueryData<Record<string, number>>(DASHBOARD_NAV_COUNTS_KEY, (counts) => ({
+        ...(counts ?? {}),
+        '/dashboard': unread,
+      }))
+      return next
+    })
+
+    request
+      .then(() => queryClient.invalidateQueries({ queryKey: DASHBOARD_NAV_COUNTS_KEY }))
+      .catch(() => {
+        queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY })
+        queryClient.invalidateQueries({ queryKey: DASHBOARD_NAV_COUNTS_KEY })
+      })
   }
 
   const [filter, setFilter] = useState<NotificationFilter>({

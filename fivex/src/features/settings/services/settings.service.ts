@@ -1,4 +1,10 @@
-import { settingsApi, type ChangeEmailPayload, type ChangePasswordPayload, type UpdateNamePayload } from '../api/settings.api'
+import {
+  settingsApi,
+  type ChangeEmailPayload,
+  type ChangePasswordPayload,
+  type ChangeEmailResponse,
+  type UpdateNamePayload,
+} from '../api/settings.api'
 
 export const settingsService = {
   async updateName(payload: UpdateNamePayload) {
@@ -6,9 +12,9 @@ export const settingsService = {
     return response.data.user
   },
 
-  async changeEmail(payload: ChangeEmailPayload) {
+  async changeEmail(payload: ChangeEmailPayload): Promise<ChangeEmailResponse> {
     const response = await settingsApi.changeEmail(payload)
-    return response.data.user
+    return response.data
   },
 
   async changePassword(payload: ChangePasswordPayload) {

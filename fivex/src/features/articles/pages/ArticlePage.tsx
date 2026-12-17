@@ -14,6 +14,7 @@ import { NOT_FACT_CHECKED } from '@/features/fact-checks/utils/notFactChecked'
 import { CommentSection } from '../components/CommentSection'
 import { ArticleHeader } from '../components/ArticleHeader'
 import { ArticleMediaCarousel } from '../components/ArticleMediaCarousel'
+import { ArticleContentWarning } from '../components/ArticleContentWarning'
 import { ArticleBodyHtml } from '../components/ArticleBody'
 import { LockedArticleRest } from '../components/LockedArticleRest'
 import { sanitizeArticleHtml, scrambleText } from '../utils/articleBody'
@@ -134,6 +135,7 @@ export function ArticlePage() {
         videoUrl={article.videoUrl}
         videoPoster={article.videoThumbnailUrl}
       />
+      <ArticleContentWarning warning={article.contentWarning} />
 
       <EngagementBar
         likes={article.likes}

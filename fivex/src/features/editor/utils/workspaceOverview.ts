@@ -208,12 +208,12 @@ export interface AssignmentSummary {
 
 // Open articles only. Every editor account appears, even with zero work; an assignee missing from the editor list is still shown.
 export function summarizeAssignments(articles: ArticleWorkflowItem[], editors: EditorAccount[]): AssignmentSummary {
-  const open = articles.filter(isArticleOpen)
-  const unassignedArticles = open.filter((article) => !article.assignee?.id)
+  const pendingReview = articles.filter((article) => article.status === 'pending_review')
+  const unassignedArticles = pendingReview.filter((article) => !article.assignee?.id)
   const counts = new Map<string, AssigneeWorkload>(
     editors.map((editor) => [editor.id, { id: editor.id, name: editor.name, openArticles: 0 }]),
   )
-  for (const article of open) {
+  for (const article of pendingReview) {
     const id = article.assignee?.id
     if (!id) continue
     const entry = counts.get(id) ?? { id, name: article.assignee?.name ?? 'Unknown editor', openArticles: 0 }

@@ -49,6 +49,7 @@ export function buildPreviewArticle(values: ArticleFormValues, author: { id: str
     articleImageUrl: values.articleImageUrl ?? undefined,
     articleVideoUrl: values.articleVideoUrl ?? undefined,
     videoThumbnailUrl: values.videoThumbnailUrl ?? undefined,
+    contentWarning: values.contentWarning ?? undefined,
     author,
     views: 0,
     likes: 0,

@@ -11,7 +11,10 @@ import {
   UserRound,
   Menu,
 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/app/providers/AuthProvider'
+import { notificationsApi } from '@/features/notifications/api/notifications.api'
+import { NOTIFICATIONS_QUERY_KEY } from '@/features/notifications/hooks/useNotifications'
 import { ADMIN_NAV } from '../constants/adminNav'
 
 interface AdminHeaderProps {
@@ -33,6 +36,12 @@ function useCurrentSectionLabel(): string {
 export function AdminHeader({ onMenuClick }: AdminHeaderProps) {
   const { user, logout } = useAuth()
   const sectionLabel = useCurrentSectionLabel()
+  const { data: notifications = [] } = useQuery({
+    queryKey: NOTIFICATIONS_QUERY_KEY,
+    queryFn: notificationsApi.listMine,
+    refetchInterval: 30_000,
+  })
+  const unreadCount = notifications.filter((notification) => !notification.read).length
   const navigate = useNavigate()
 
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -101,10 +110,15 @@ export function AdminHeader({ onMenuClick }: AdminHeaderProps) {
 
       <Link
         to="/admin/notifications"
-        aria-label="Notifications"
-        className="w-9 h-9 shrink-0 rounded-xl bg-surface border border-border flex items-center justify-center text-text-muted hover:text-text transition-colors"
+        aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
+        className="relative w-9 h-9 shrink-0 rounded-xl bg-surface border border-border flex items-center justify-center text-text-muted hover:text-text transition-colors"
       >
         <Bell className="w-4 h-4" />
+        {unreadCount > 0 && (
+          <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-disputed text-[10px] font-medium leading-4 text-white text-center">
+            {unreadCount > 9 ? '9+' : unreadCount}
+          </span>
+        )}
       </Link>
 
       <div className="relative shrink-0" ref={menuRef}>

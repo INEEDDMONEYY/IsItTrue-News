@@ -115,6 +115,15 @@ export const claimService = {
       if (input.evidenceSummary) set.evidenceSummary = input.evidenceSummary
       else unset.evidenceSummary = 1
     }
+    if (input.dueAt !== undefined) {
+      if (input.dueAt) {
+        const date = new Date(`${input.dueAt}T23:59:59.999Z`)
+        if (Number.isNaN(date.getTime())) throw new AppError('Use a valid deadline date.', 400)
+        set.dueAt = date
+      } else {
+        unset.dueAt = 1
+      }
+    }
 
     const workflowChanged = next.workflowStatus !== claim.workflowStatus
     const assessmentChanged = next.assessmentStatus !== claim.assessmentStatus

@@ -1,6 +1,7 @@
 import { useMemo, type MouseEvent } from 'react'
 import { ArticleHeader } from '@/features/articles/components/ArticleHeader'
 import { ArticleCover } from '@/features/articles/components/ArticleCover'
+import { ArticleContentWarning } from '@/features/articles/components/ArticleContentWarning'
 import { ArticleBodyHtml } from '@/features/articles/components/ArticleBody'
 import { sanitizeArticleHtml } from '@/features/articles/utils/articleBody'
 import { ArticleSources } from '@/features/articles/components/ArticleSources'
@@ -60,6 +61,7 @@ export function ArticlePreview({ values, author }: ArticlePreviewProps) {
             />
 
             <ArticleCover src={article.thumbnailUrl} alt={article.title} />
+            <ArticleContentWarning warning={article.contentWarning} />
 
             {bodyHtml ? (
               <ArticleBodyHtml html={bodyHtml} />

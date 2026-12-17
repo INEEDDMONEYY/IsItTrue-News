@@ -7,6 +7,7 @@ import { AdvertiserAuthProvider } from './providers/AdvertiserAuthProvider'
 import { ThemeProvider } from './providers/ThemeProvider'
 import { isSiteLocked } from '@/features/prelaunch/utils/access'
 import { FactCheckCelebration } from '@/features/notifications/components/FactCheckCelebration'
+import { EditorialReviewNotification } from '@/features/notifications/components/EditorialReviewNotification'
 
 function App() {
   // Before launch, visitors without team access only get the landing page. The auth provider is
@@ -27,6 +28,7 @@ function App() {
         <AdvertiserAuthProvider>
           <ThemeProvider>
             <FactCheckCelebration />
+            <EditorialReviewNotification />
             <RouterProvider router={router} />
           </ThemeProvider>
         </AdvertiserAuthProvider>
