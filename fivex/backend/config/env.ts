@@ -21,7 +21,8 @@ const envSchema = z.object({
       value
         .split(',')
         .map((origin) => origin.trim().replace(/\/+$/, ''))
-        .filter(Boolean),
+        .filter(Boolean)
+        .map((origin) => (/^https?:\/\//i.test(origin) ? origin : `https://${origin}`)),
     ),
 
   MONGO_URI: z.string().url('MONGO_URI must be a valid MongoDB connection string'),
