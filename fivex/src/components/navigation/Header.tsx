@@ -27,7 +27,7 @@ import { LocationModal } from '@/features/locations/components/LocationModal'
 import { useReaderLocation } from '@/features/locations/hooks/useReaderLocation'
 import { GLOBAL_LOCATION_ID } from '@/features/locations/types/location.types'
 
-import logo from '@/assets/icons/isittrue-icon-dark.jpg'
+import logo from '@/assets/logos/Cube-Logo.svg'
 import animatedLogo from '@/assets/isittrue-profile-animation.svg'
 
 const NAV_LINKS = [
@@ -132,7 +132,7 @@ export function Header() {
             <picture className="hidden sm:block">
               <source media="(prefers-reduced-motion: reduce)" srcSet={logo} />
               <img
-                src={animatedLogo}
+                src={logo}
                 alt="IsItTrue"
                 width={40}
                 height={40}

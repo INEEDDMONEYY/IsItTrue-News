@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { AdSlot } from '@/features/ads/components/AdSlot'
-import logo from '@/assets/icons/isittrue-icon-dark.jpg'
+import logo from '@/assets/logos/Cube-Logo.svg'
 
 const FOOTER_COLUMNS = [
   {

@@ -10,6 +10,7 @@ import { verificationEmailTemplate } from './templates/verificationEmail.js'
 import { waitlistWelcomeTemplate } from './templates/waitlistWelcome.js'
 import { passwordResetTemplate } from './templates/passwordReset.js'
 import { passwordChangedTemplate } from './templates/passwordChanged.js'
+import type { WaitlistInterest } from '../modules/prelaunch/constants/waitlistInterest.js'
 import {
   advertiserPasswordChangedTemplate,
   advertiserPasswordResetTemplate,
@@ -47,8 +48,12 @@ export const mailService = {
     return this.sendTemplated(params.email, template, { priority: 'high' })
   },
 
-  async sendWaitlistWelcomeEmail(params: { name?: string; email: string }): Promise<MailReceipt | null> {
-    return this.sendTemplated(params.email, waitlistWelcomeTemplate({ name: params.name }))
+  async sendWaitlistWelcomeEmail(params: {
+    name?: string
+    email: string
+    interest?: WaitlistInterest
+  }): Promise<MailReceipt | null> {
+    return this.sendTemplated(params.email, waitlistWelcomeTemplate({ name: params.name, interest: params.interest }))
   },
 
   async sendPasswordResetEmail(params: { name: string; email: string; token: string }): Promise<MailReceipt | null> {

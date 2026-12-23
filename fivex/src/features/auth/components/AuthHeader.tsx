@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import logo from '@/assets/icons/isittrue-icon-dark.jpg'
+import logo from '@/assets/logos/Cube-Logo.svg'
 
 interface AuthHeaderProps {
   title: string

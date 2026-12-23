@@ -29,7 +29,7 @@ export const prelaunchService = {
     }
 
     void mailService
-      .sendWaitlistWelcomeEmail({ name: input.name, email: input.email })
+      .sendWaitlistWelcomeEmail({ name: input.name, email: input.email, interest: input.interest })
       .catch((error: unknown) => logger.error('Failed to send waitlist welcome email.', error))
   },
 

@@ -9,7 +9,7 @@ export const joinWaitlistSchema = z.object({
     .max(80, 'Name is too long')
     .optional()
     .transform((name) => name || undefined),
-  interest: z.enum(WAITLIST_INTERESTS).optional(),
+  interest: z.enum(WAITLIST_INTERESTS),
 })
 
 export type JoinWaitlistInput = z.infer<typeof joinWaitlistSchema>

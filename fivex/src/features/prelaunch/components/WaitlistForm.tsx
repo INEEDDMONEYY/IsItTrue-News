@@ -18,7 +18,7 @@ const fieldClass =
 export function WaitlistForm() {
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
-  const [interest, setInterest] = useState<WaitlistInterest | ''>('')
+  const [interest, setInterest] = useState<WaitlistInterest>('reader')
 
   const mutation = useMutation({ mutationFn: prelaunchApi.joinWaitlist })
 
@@ -28,7 +28,7 @@ export function WaitlistForm() {
     mutation.mutate({
       email: email.trim(),
       ...(name.trim() ? { name: name.trim() } : {}),
-      ...(interest ? { interest } : {}),
+      interest,
     })
   }
 
@@ -39,8 +39,9 @@ export function WaitlistForm() {
         <div>
           <p className="font-semibold text-heading">You&apos;re on the list.</p>
           <p className="mt-1 text-sm text-text-muted">
-            We&apos;ve sent a confirmation to <span className="font-medium text-heading">{email.trim()}</span>, and we&apos;ll
-            email you again as soon as your access opens.
+            We&apos;ve sent a confirmation to <span className="font-medium text-heading">{email.trim()}</span> for your
+            {interest === 'organization' ? ' organization' : ` ${interest}`} role. We&apos;ll email you again as soon as your
+            access opens.
           </p>
         </div>
       </div>
@@ -79,14 +80,14 @@ export function WaitlistForm() {
           />
         </label>
         <label className="block text-xs font-medium text-text-muted">
-          I&apos;m interested in <span className="text-text-dim">(optional)</span>
+          I&apos;m joining as
           <select
+            required
             className={fieldClass}
             name="interest"
             value={interest}
-            onChange={(event) => setInterest(event.target.value as WaitlistInterest | '')}
+            onChange={(event) => setInterest(event.target.value as WaitlistInterest)}
           >
-            <option value="">Select one…</option>
             {INTEREST_OPTIONS.map(({ value, label }) => (
               <option key={value} value={value}>{label}</option>
             ))}

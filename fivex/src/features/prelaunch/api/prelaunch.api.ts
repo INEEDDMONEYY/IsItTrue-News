@@ -5,7 +5,7 @@ export type WaitlistInterest = 'reader' | 'author' | 'editor' | 'organization'
 export interface JoinWaitlistInput {
   email: string
   name?: string
-  interest?: WaitlistInterest
+  interest: WaitlistInterest
 }
 
 export const prelaunchApi = {
